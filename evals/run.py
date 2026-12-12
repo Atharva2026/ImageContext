@@ -94,6 +94,7 @@ async def analyse(provider, data: bytes, mode: str, *, verify_pass: bool) -> dic
         "elements": elements(doc) if doc else [],
         "status": status,
         "first_valid": first_valid,
+        "first_errors": getattr(run, "first_errors", []),
         "attempts": attempts,
         "routed": routed,
         "route_conf": route_conf,
@@ -119,6 +120,7 @@ def score(name: str, exp: dict, r: dict) -> dict:
         "mode": r["mode"],
         "status": r["status"],
         "first_pass_valid": r["first_valid"],
+        "first_pass_errors": r["first_errors"],
         "attempts": r["attempts"],
         "latency_s": round(r["latency_s"], 3),
         "cost_usd": cost_usd(r["input_tokens"], r["output_tokens"]),
@@ -284,6 +286,7 @@ async def main() -> None:
         "provider": provider.name,
         "model": model,
         "prompt_version": s.prompt_version,
+        "router_prompt_version": s.router_prompt_version,
         "mode": args.mode,
         "verify": not args.no_verify,
         "stopped_early": stopped,
@@ -304,7 +307,8 @@ async def main() -> None:
     lines = [
         f"# Eval report · {stamp}",
         "",
-        f"Provider **{provider.name}** · model `{model}` · prompts `{s.prompt_version}` · mode `{args.mode}` · "
+        f"Provider **{provider.name}** · model `{model}` · prompts `{s.prompt_version}` · router "
+        f"`{s.router_prompt_version}` · mode `{args.mode}` · "
         f"verification {'on' if not args.no_verify else 'off'} · {len(rows)} images",
         "",
         "| Metric | Value | Target |",
@@ -320,6 +324,13 @@ async def main() -> None:
         ],
         "",
     ]
+    misses = [r for r in rows if r.get("first_pass_errors")]
+    if misses:
+        lines += ["## First-pass validation errors", ""]
+        for r in misses:
+            lines.append(f"**{r['image']}** ({r['mode']})")
+            lines += [f"- {e}" for e in r["first_pass_errors"]]
+            lines.append("")
     if provider.name == "fake":
         lines.append(
             "_Fake provider: images without a recorded response use the offline segmentation fallback, so these "

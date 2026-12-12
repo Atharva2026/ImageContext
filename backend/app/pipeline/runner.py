@@ -69,7 +69,8 @@ class Run:
 
 def cache_key(sha256: str, mode: str, model: str) -> str:
     s = get_settings()
-    return f"{sha256}:{mode}:{s.prompt_version}:{SCHEMA_VERSION}:{model}"
+    route = f"/{s.router_prompt_version}" if mode == "auto" else ""  # auto results depend on the router prompt
+    return f"{sha256}:{mode}{route}:{s.prompt_version}:{SCHEMA_VERSION}:{model}"
 
 
 async def run_analysis(analysis_id: str) -> None:
@@ -303,6 +304,7 @@ async def extract_and_validate(
     last_raw = None
     run.salvaged = None  # type: ignore[attr-defined]
     run.model_used = None  # type: ignore[attr-defined]
+    run.first_errors = []  # type: ignore[attr-defined]
     for attempt, (model, repair) in enumerate(plan, start=1):
         sys_prompt = system
         if repair and errors:
@@ -318,6 +320,8 @@ async def extract_and_validate(
         t = time.perf_counter()
         doc, errors = validate(res.parsed, mode)
         validate_ms += int((time.perf_counter() - t) * 1000)
+        if attempt == 1:
+            run.first_errors = errors[:12]  # type: ignore[attr-defined]
         last_raw = res.parsed if res.parsed is not None else last_raw
         if doc is not None:
             return doc, attempt, attempt == 1, extract_ms, validate_ms, attempt - 1

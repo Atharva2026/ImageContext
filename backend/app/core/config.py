@@ -49,7 +49,7 @@ class Settings(BaseSettings):
 
     # Prompts are versioned files under app/prompts/<mode>/<version>.md
     prompt_version: str = "v4"
-    router_prompt_version: str = "v1"
+    router_prompt_version: str = "v2"
 
     # Pipeline limits (blueprint §5)
     max_upload_mb: int = 10
