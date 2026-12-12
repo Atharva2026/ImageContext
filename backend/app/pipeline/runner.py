@@ -69,7 +69,8 @@ class Run:
 
 def cache_key(sha256: str, mode: str, model: str) -> str:
     s = get_settings()
-    route = f"/{s.router_prompt_version}" if mode == "auto" else ""  # auto results depend on the router prompt
+    # An auto-mode result depends on the router prompt too.
+    route = f"/{s.router_prompt_version}" if mode == "auto" else ""
     return f"{sha256}:{mode}{route}:{s.prompt_version}:{SCHEMA_VERSION}:{model}"
 
 
