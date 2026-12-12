@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="popup">
+  <p class="label">ImageContext</p>
+  <h1>Analyse this tab</h1>
+  <label class="field">
+    <span>Analyse as</span>
+    <select id="mode">
+      <option value="auto">Auto</option>
+      <option value="ui">UI screenshot</option>
+      <option value="diagram">Diagram / study</option>
+      <option value="document">Document &amp; handwriting</option>
+      <option value="chart">Chart</option>
+      <option value="general">General</option>
+    </select>
+  </label>
+  <button id="go" class="primary" type="button">Capture visible area</button>
+  <p id="status" role="status" class="status"></p>
+  <p class="foot"><a href="options.html" target="_blank">Settings</a> · <span id="server"></span></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

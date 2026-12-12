@@ -146,6 +146,13 @@ class GeminiProvider:
             temperature=0,
         )
 
+    async def complete_json(
+        self, system: str, prompt: str, schema: dict, *, task: str, material: dict | None = None
+    ) -> ProviderResult:
+        return await self._generate(
+            model=self.s.vision_model, contents=[prompt], system=system, schema=schema
+        )
+
     async def complete_text(self, system: str, prompt: str) -> ProviderResult:
         return await self._generate(model=self.s.vision_model, contents=[prompt], system=system, schema=None)
 

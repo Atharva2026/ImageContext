@@ -19,7 +19,11 @@
         "-c",
         "cd backend && exec .venv/bin/uvicorn app.main:app --port 8000"
       ],
-      "port": 8000
+      "port": 8000,
+      "env": {
+        "PUBLIC_APP_URL": "http://localhost:5174",
+        "ADMIN_USER_IDS": "00000000-0000-4000-8000-000000000001"
+      }
     },
     {
       "name": "backend-offline",
@@ -29,7 +33,11 @@
         "cd backend && exec .venv/bin/uvicorn app.main:app --port 8000"
       ],
       "env": {
-        "VISION_PROVIDER": "fake"
+        "VISION_PROVIDER": "fake",
+        "PUBLIC_APP_URL": "http://localhost:5174",
+        "URL_CAPTURE_ENABLED": "true",
+        "URL_CAPTURE_BROWSER": "chrome",
+        "ADMIN_USER_IDS": "00000000-0000-4000-8000-000000000001"
       },
       "port": 8000
     },

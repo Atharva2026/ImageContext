@@ -78,8 +78,17 @@ export function ProjectDetailPage() {
         </p>
         {project.data && (
           <>
-            <SerifTitle text={project.data.name} className="mt-2 text-[38px] md:text-[50px]" />
-            <p className="mt-2 max-w-xl text-[14px] text-muted">{project.data.description}</p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <SerifTitle text={project.data.name} className="mt-2 text-[38px] md:text-[50px]" />
+                <p className="mt-2 max-w-xl text-[14px] text-muted">{project.data.description}</p>
+              </div>
+              {!!items.data?.length && !api.USE_MOCKS && (
+                <Link to={`/projects/${id}/study`} className="btn-ghost">
+                  Study: flashcards and quiz
+                </Link>
+              )}
+            </div>
           </>
         )}
         <div className="mt-8">

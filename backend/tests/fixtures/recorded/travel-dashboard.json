@@ -386,6 +386,37 @@
           "note": "Text is truncated by the card width."
         }
       ],
+      "tables": [
+        {
+          "id": "el_41",
+          "box_2d": [
+            770,
+            195,
+            940,
+            920
+          ],
+          "confidence": 0.9,
+          "caption": "Recent bookings",
+          "has_header": false,
+          "rows": [
+            [
+              "Lisbon → Porto",
+              "Train · Feb 02",
+              "$64"
+            ],
+            [
+              "Hotel Avenida",
+              "3 nights · Feb 02",
+              "$412"
+            ],
+            [
+              "SFO → DPS",
+              "Flight · Mar 14",
+              "$808"
+            ]
+          ]
+        }
+      ],
       "payload": {
         "mode": "ui",
         "layout_type": "fixed sidebar + main content",

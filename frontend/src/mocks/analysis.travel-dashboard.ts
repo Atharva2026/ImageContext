@@ -18,6 +18,20 @@ export const travelDashboard: AnalysisRecord = {
     { id: 'el_5', kind: 'text', label: 'Bali, Indon…', layer: 'unsure', box_2d: [494, 196, 532, 328], confidence: 0.42, verified: false },
     { id: 'el_6', kind: 'button', label: 'Book flight', layer: 'components', box_2d: [570, 588, 635, 738], confidence: 0.96, verified: true },
     { id: 'el_7', kind: 'card', label: 'Price trend sparkline', layer: 'components', box_2d: [250, 588, 540, 975], confidence: 0.56, verified: false },
+    { id: 'el_8', kind: 'table', label: 'Recent bookings', layer: 'components', box_2d: [770, 195, 940, 920], confidence: 0.9, verified: true },
+  ],
+  tables: [
+    {
+      id: 'el_8',
+      caption: 'Recent bookings',
+      hasHeader: false,
+      confidence: 0.9,
+      rows: [
+        ['Lisbon → Porto', 'Train · Feb 02', '$64'],
+        ['Hotel Avenida', '3 nights · Feb 02', '$412'],
+        ['SFO → DPS', 'Flight · Mar 14', '$808'],
+      ],
+    },
   ],
   palette: [
     { hex: '#EDEAE3', share: 0.46 },
@@ -40,7 +54,7 @@ export const travelDashboard: AnalysisRecord = {
     { name: 'Persist', detail: 'v1 · 9 chunks', ms: 118 },
   ],
   model: 'gemini-3.8-flash',
-  promptVersion: 'ui/v3',
+  promptVersion: 'ui/v4',
   tokens: 3412,
   costUsd: 0.0031,
   latencyMs: 5549,
@@ -56,7 +70,7 @@ export const travelDashboard: AnalysisRecord = {
   },
   version: 3,
   edits: 1,
-  schemaVersion: '2.0',
+  schemaVersion: '2.1',
   tags: ['dashboard', 'travel', 'booking', 'sidebar layout'],
   uncertain: [
     {

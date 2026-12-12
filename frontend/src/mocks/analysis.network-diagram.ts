@@ -39,7 +39,7 @@ export const networkDiagram: AnalysisRecord = {
     { name: 'Persist', detail: 'v1 · 11 chunks', ms: 104 },
   ],
   model: 'gemini-3.8-flash',
-  promptVersion: 'diagram/v3',
+  promptVersion: 'diagram/v4',
   tokens: 3020,
   costUsd: 0.0027,
   latencyMs: 5039,
@@ -55,7 +55,7 @@ export const networkDiagram: AnalysisRecord = {
   },
   version: 1,
   edits: 0,
-  schemaVersion: '2.0',
+  schemaVersion: '2.1',
   tags: ['networking', 'load balancing', 'architecture', 'CN'],
   uncertain: [
     { refId: 'el_7', firstReading: 'Reclis?', reRead: 'Redis?', note: 'Smudged handwriting; the second letter could be “e” or “c”.' },

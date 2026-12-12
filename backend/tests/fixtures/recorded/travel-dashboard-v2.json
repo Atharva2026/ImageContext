@@ -1,0 +1,562 @@
+{
+  "name": "travel-dashboard-v2",
+  "sha256": "6613d19926a7af7aa76834c077133d6fbbc422b3b5b30869c978aff089ff7ab5",
+  "phash": "d2d6dedce3d3e8cc",
+  "route": {
+    "type": "ui",
+    "confidence": 0.94,
+    "secondary_type": null
+  },
+  "extract": {
+    "ui": {
+      "image_type": "web app dashboard screenshot",
+      "title": "A travel dashboard, {mid-booking}",
+      "summary": "A travel-booking dashboard with a dark sidebar, a pill search field and one upcoming trip card. The primary action is a blue “Book now” button beside a 30-day price trend. One destination name is cut off.",
+      "text": [
+        {
+          "id": "el_13",
+          "box_2d": [
+            50,
+            53,
+            78,
+            110
+          ],
+          "confidence": 0.97,
+          "text": "Wayfare",
+          "role": "heading"
+        },
+        {
+          "id": "el_14",
+          "box_2d": [
+            143,
+            36,
+            165,
+            86
+          ],
+          "confidence": 0.95,
+          "text": "Overview",
+          "role": "list_item"
+        },
+        {
+          "id": "el_15",
+          "box_2d": [
+            199,
+            36,
+            221,
+            62
+          ],
+          "confidence": 0.96,
+          "text": "Trips",
+          "role": "list_item"
+        },
+        {
+          "id": "el_16",
+          "box_2d": [
+            255,
+            36,
+            277,
+            85
+          ],
+          "confidence": 0.95,
+          "text": "Bookings",
+          "role": "list_item"
+        },
+        {
+          "id": "el_17",
+          "box_2d": [
+            311,
+            36,
+            333,
+            70
+          ],
+          "confidence": 0.95,
+          "text": "Saved",
+          "role": "list_item"
+        },
+        {
+          "id": "el_18",
+          "box_2d": [
+            367,
+            36,
+            389,
+            90
+          ],
+          "confidence": 0.95,
+          "text": "Messages",
+          "role": "list_item"
+        },
+        {
+          "id": "el_19",
+          "box_2d": [
+            60,
+            226,
+            82,
+            331
+          ],
+          "confidence": 0.94,
+          "text": "Search destinations",
+          "role": "label"
+        },
+        {
+          "id": "el_20",
+          "box_2d": [
+            62,
+            878,
+            81,
+            910
+          ],
+          "confidence": 0.9,
+          "text": "USD ▾",
+          "role": "button"
+        },
+        {
+          "id": "el_21",
+          "box_2d": [
+            60,
+            943,
+            83,
+            953
+          ],
+          "confidence": 0.88,
+          "text": "M",
+          "role": "label"
+        },
+        {
+          "id": "el_3",
+          "box_2d": [
+            135,
+            181,
+            185,
+            413
+          ],
+          "confidence": 0.98,
+          "text": "Good evening, Mira",
+          "role": "heading"
+        },
+        {
+          "id": "el_22",
+          "box_2d": [
+            201,
+            183,
+            223,
+            307
+          ],
+          "confidence": 0.95,
+          "text": "3 trips planned for 2027",
+          "role": "body"
+        },
+        {
+          "id": "el_5",
+          "box_2d": [
+            493,
+            196,
+            530,
+            318
+          ],
+          "confidence": 0.42,
+          "text": "Bali, Indon…",
+          "role": "heading"
+        },
+        {
+          "id": "el_23",
+          "box_2d": [
+            546,
+            198,
+            566,
+            344
+          ],
+          "confidence": 0.92,
+          "text": "Mar 14 – Mar 22 · 2 travellers",
+          "role": "body"
+        },
+        {
+          "id": "el_24",
+          "box_2d": [
+            597,
+            198,
+            616,
+            262
+          ],
+          "confidence": 0.94,
+          "text": "CONFIRMED",
+          "role": "label"
+        },
+        {
+          "id": "el_25",
+          "box_2d": [
+            587,
+            464,
+            619,
+            517
+          ],
+          "confidence": 0.96,
+          "text": "$1,284",
+          "role": "body"
+        },
+        {
+          "id": "el_26",
+          "box_2d": [
+            281,
+            606,
+            305,
+            675
+          ],
+          "confidence": 0.96,
+          "text": "Price trend",
+          "role": "heading"
+        },
+        {
+          "id": "el_27",
+          "box_2d": [
+            285,
+            888,
+            304,
+            944
+          ],
+          "confidence": 0.93,
+          "text": "Last 30 days",
+          "role": "caption"
+        },
+        {
+          "id": "el_28",
+          "box_2d": [
+            592,
+            661,
+            616,
+            727
+          ],
+          "confidence": 0.97,
+          "text": "Book now",
+          "role": "button"
+        },
+        {
+          "id": "el_30",
+          "box_2d": [
+            709,
+            200,
+            733,
+            306
+          ],
+          "confidence": 0.96,
+          "text": "Recent bookings",
+          "role": "heading"
+        },
+        {
+          "id": "el_31",
+          "box_2d": [
+            779,
+            200,
+            799,
+            278
+          ],
+          "confidence": 0.94,
+          "text": "Lisbon → Porto",
+          "role": "list_item"
+        },
+        {
+          "id": "el_32",
+          "box_2d": [
+            779,
+            475,
+            799,
+            545
+          ],
+          "confidence": 0.93,
+          "text": "Train · Feb 02",
+          "role": "list_item"
+        },
+        {
+          "id": "el_33",
+          "box_2d": [
+            779,
+            888,
+            799,
+            906
+          ],
+          "confidence": 0.95,
+          "text": "$64",
+          "role": "list_item"
+        },
+        {
+          "id": "el_34",
+          "box_2d": [
+            846,
+            200,
+            866,
+            269
+          ],
+          "confidence": 0.94,
+          "text": "Hotel Avenida",
+          "role": "list_item"
+        },
+        {
+          "id": "el_35",
+          "box_2d": [
+            846,
+            475,
+            866,
+            559
+          ],
+          "confidence": 0.93,
+          "text": "3 nights · Feb 02",
+          "role": "list_item"
+        },
+        {
+          "id": "el_36",
+          "box_2d": [
+            846,
+            888,
+            866,
+            913
+          ],
+          "confidence": 0.95,
+          "text": "$412",
+          "role": "list_item"
+        },
+        {
+          "id": "el_37",
+          "box_2d": [
+            913,
+            200,
+            933,
+            264
+          ],
+          "confidence": 0.94,
+          "text": "SFO → DPS",
+          "role": "list_item"
+        },
+        {
+          "id": "el_38",
+          "box_2d": [
+            913,
+            475,
+            933,
+            547
+          ],
+          "confidence": 0.93,
+          "text": "Flight · Mar 14",
+          "role": "list_item"
+        },
+        {
+          "id": "el_39",
+          "box_2d": [
+            913,
+            888,
+            933,
+            913
+          ],
+          "confidence": 0.95,
+          "text": "$808",
+          "role": "list_item"
+        },
+        {
+          "id": "el_40",
+          "box_2d": [
+            925,
+            36,
+            944,
+            72
+          ],
+          "confidence": 0.9,
+          "text": "Settings",
+          "role": "list_item"
+        },
+        {
+          "id": "el_42",
+          "box_2d": [
+            285,
+            720,
+            304,
+            783
+          ],
+          "confidence": 0.93,
+          "text": "Price alert on",
+          "role": "caption"
+        }
+      ],
+      "tags": [
+        "dashboard",
+        "travel",
+        "booking",
+        "sidebar layout"
+      ],
+      "uncertain": [
+        {
+          "ref_id": "el_5",
+          "note": "Text is truncated by the card width."
+        }
+      ],
+      "tables": [
+        {
+          "id": "el_41",
+          "box_2d": [
+            770,
+            195,
+            940,
+            920
+          ],
+          "confidence": 0.9,
+          "caption": "Recent bookings",
+          "has_header": false,
+          "rows": [
+            [
+              "Lisbon → Porto",
+              "Train · Feb 02",
+              "$64"
+            ],
+            [
+              "Hotel Avenida",
+              "3 nights · Feb 02",
+              "$412"
+            ],
+            [
+              "SFO → DPS",
+              "Flight · Mar 14",
+              "$808"
+            ]
+          ]
+        }
+      ],
+      "payload": {
+        "mode": "ui",
+        "layout_type": "fixed sidebar + main content",
+        "regions": [],
+        "components": [
+          {
+            "id": "el_1",
+            "box_2d": [
+              0,
+              0,
+              1000,
+              150
+            ],
+            "confidence": 0.97,
+            "kind": "nav",
+            "label": "Sidebar navigation",
+            "parent_id": null
+          },
+          {
+            "id": "el_2",
+            "box_2d": [
+              40,
+              181,
+              100,
+              563
+            ],
+            "confidence": 0.93,
+            "kind": "input",
+            "label": "Search destinations",
+            "parent_id": null
+          },
+          {
+            "id": "el_4",
+            "box_2d": [
+              250,
+              181,
+              640,
+              563
+            ],
+            "confidence": 0.91,
+            "kind": "card",
+            "label": "Upcoming trip card",
+            "parent_id": null
+          },
+          {
+            "id": "el_6",
+            "box_2d": [
+              570,
+              588,
+              635,
+              800
+            ],
+            "confidence": 0.96,
+            "kind": "button",
+            "label": "Book now",
+            "parent_id": null
+          },
+          {
+            "id": "el_7",
+            "box_2d": [
+              250,
+              588,
+              540,
+              975
+            ],
+            "confidence": 0.56,
+            "kind": "chart",
+            "label": "Price trend sparkline",
+            "parent_id": null
+          },
+          {
+            "id": "el_9",
+            "box_2d": [
+              270,
+              194,
+              470,
+              550
+            ],
+            "confidence": 0.9,
+            "kind": "image",
+            "label": "Trip destination photo",
+            "parent_id": "el_4"
+          },
+          {
+            "id": "el_10",
+            "box_2d": [
+              680,
+              181,
+              960,
+              975
+            ],
+            "confidence": 0.93,
+            "kind": "list",
+            "label": "Recent bookings list",
+            "parent_id": null
+          },
+          {
+            "id": "el_11",
+            "box_2d": [
+              48,
+              863,
+              92,
+              925
+            ],
+            "confidence": 0.88,
+            "kind": "button",
+            "label": "USD ▾",
+            "parent_id": null
+          },
+          {
+            "id": "el_12",
+            "box_2d": [
+              44,
+              934,
+              96,
+              966
+            ],
+            "confidence": 0.9,
+            "kind": "image",
+            "label": "Account avatar",
+            "parent_id": null
+          }
+        ],
+        "typography_hints": [
+          "bold geometric sans-serif headings",
+          "regular sans-serif body, muted grey secondary text"
+        ],
+        "interactions": [
+          "Book now → opens flight booking",
+          "Search destinations → search as you type",
+          "Sidebar items → switch section",
+          "USD ▾ → changes the display currency"
+        ]
+      }
+    }
+  },
+  "read_region": {
+    "el_5": {
+      "text": "Bali, Indonesia",
+      "confidence": 0.81
+    }
+  }
+}

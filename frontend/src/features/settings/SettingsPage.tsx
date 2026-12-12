@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, KeyRound, LogOut, Plus } from 'lucide-react';
+import { Check, Copy, ExternalLink, KeyRound, LogOut, Plus } from 'lucide-react';
 import { authEnabled, signOut, useAuth } from '@/lib/auth';
 import * as api from '@/services/api';
 import { copyText } from '@/lib/download';
@@ -23,6 +23,7 @@ export function SettingsPage() {
         {authEnabled && <AccountSection />}
         <UsageSection />
         <TokensSection />
+        {!api.USE_MOCKS && <NotionSection />}
         <StatesSection />
       </main>
     </>
@@ -151,6 +152,95 @@ function TokensSection() {
         <p className="label-mono mb-2">Claude Code / Cursor config</p>
         <pre className="thin-scroll overflow-x-auto rounded-card border border-line-1 bg-panel p-4 font-mono text-[12px] leading-relaxed text-ink/90">{snippet}</pre>
       </div>
+    </section>
+  );
+}
+
+function NotionSection() {
+  const qc = useQueryClient();
+  const [token, setToken] = useState('');
+  const [parent, setParent] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const { data } = useQuery({ queryKey: ['integrations'], queryFn: api.getIntegrations });
+  const connect = useMutation({
+    mutationFn: () => api.connectNotion(token, parent),
+    onSuccess: (d) => (qc.setQueryData(['integrations'], d), setToken(''), setParent('')),
+  });
+  const disconnect = useMutation({
+    mutationFn: api.disconnectNotion,
+    onSuccess: () => (setConfirming(false), qc.setQueryData(['integrations'], { notion: null })),
+  });
+  const n = data?.notion;
+  useEffect(() => {
+    if (data && window.location.hash === '#notion') document.getElementById('notion')?.scrollIntoView();
+  }, [data]);
+  const field = 'min-h-[44px] w-full rounded-ctl border border-line-2 bg-panel px-3 text-[13.5px] text-ink placeholder:text-muted focus:border-lime focus:outline-none';
+  return (
+    <section id="notion" aria-labelledby="notion-h" className="scroll-mt-20 space-y-4">
+      <div>
+        <h2 id="notion-h" className="font-serif text-[28px] text-ink">Notion</h2>
+        <p className="mt-1 text-[13.5px] text-muted">
+          Send an analysis to Notion as a page, with the image, text, lists and tables. Obsidian needs no setup: use Export → Obsidian note.
+        </p>
+      </div>
+      {n ? (
+        <div className="card flex flex-wrap items-center gap-4 p-5">
+          <div className="min-w-0 flex-1">
+            <p className="label-mono">Connected{n.workspace ? ` · ${n.workspace}` : ''}</p>
+            <p className="mt-1 text-[14px] text-ink">
+              New pages go under{' '}
+              {n.parentUrl ? (
+                <a href={n.parentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-lime hover:underline">
+                  {n.parentTitle} <ExternalLink size={12} aria-hidden />
+                </a>
+              ) : (
+                n.parentTitle
+              )}
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-muted">
+              connected {relativeTime(n.connectedAt)} · {n.lastUsedAt ? `last sent ${relativeTime(n.lastUsedAt)}` : 'nothing sent yet'}
+            </p>
+          </div>
+          {confirming ? (
+            <span className="flex items-center gap-2">
+              <span className="text-[12.5px] text-amber">Forget the token?</span>
+              <button type="button" className="btn-ghost !min-h-[40px] !border-amber/50 !px-3 !text-amber" onClick={() => disconnect.mutate()}>Disconnect</button>
+              <button type="button" className="btn-quiet !min-h-[40px] !px-3" onClick={() => setConfirming(false)}>Cancel</button>
+            </span>
+          ) : (
+            <button type="button" className="btn-quiet" onClick={() => setConfirming(true)}>Disconnect</button>
+          )}
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => (e.preventDefault(), connect.mutate())}
+          className="card space-y-3 p-5"
+        >
+          <ol className="list-decimal space-y-1 pl-5 text-[13px] text-muted">
+            <li>
+              Create an internal integration at{' '}
+              <a href="https://www.notion.so/my-integrations" target="_blank" rel="noreferrer" className="text-lime hover:underline">notion.so/my-integrations</a>{' '}
+              and copy its secret.
+            </li>
+            <li>Open the page new analyses should go under, choose ··· → Connections, and add the integration.</li>
+            <li>Paste both here. The secret is stored encrypted and never shown again.</li>
+          </ol>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="block">
+              <span className="sr-only">Integration secret</span>
+              <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Integration secret" className={field} />
+            </label>
+            <label className="block">
+              <span className="sr-only">Parent page link</span>
+              <input value={parent} onChange={(e) => setParent(e.target.value)} placeholder="Parent page link" className={field} />
+            </label>
+          </div>
+          {connect.isError && <p role="alert" className="text-[13px] text-amber">{connect.error.message}</p>}
+          <button type="submit" className="btn-primary" disabled={!token.trim() || !parent.trim() || connect.isPending}>
+            {connect.isPending ? 'Checking with Notion…' : 'Connect Notion'}
+          </button>
+        </form>
+      )}
     </section>
   );
 }

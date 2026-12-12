@@ -39,7 +39,7 @@ export const handwrittenNotes: AnalysisRecord = {
     { name: 'Persist', detail: 'v1 · 8 chunks', ms: 97 },
   ],
   model: 'gemini-3.8-flash',
-  promptVersion: 'document/v3',
+  promptVersion: 'document/v4',
   tokens: 2876,
   costUsd: 0.0026,
   latencyMs: 6444,
@@ -55,7 +55,7 @@ export const handwrittenNotes: AnalysisRecord = {
   },
   version: 2,
   edits: 1,
-  schemaVersion: '2.0',
+  schemaVersion: '2.1',
   tags: ['TCP', 'networking', 'lecture notes', 'handwriting'],
   uncertain: [
     { refId: 'el_7', firstReading: 'RTT ≈ 1.5?', reRead: 'RTT ≈ 1.5', note: 'Coffee stain over the line; the question mark may be a smudge.' },

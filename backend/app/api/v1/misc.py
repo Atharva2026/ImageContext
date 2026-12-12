@@ -6,9 +6,22 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.security import Principal, current_user
 from app.pipeline.pdf import is_pdf
-from app.schemas.api import ChatIn, ProjectIn, ProjectPatch, TokenIn
+from app.schemas.api import ChatIn, NotionConnect, ProjectIn, ProjectPatch, TokenIn, UrlCapture
 from app.search.hybrid import search as hybrid_search
-from app.services import batches, chat, images, projects, tokens, usage
+from app.services import (
+    admin,
+    batches,
+    capture,
+    chat,
+    compare,
+    images,
+    integrations,
+    projects,
+    shares,
+    study,
+    tokens,
+    usage,
+)
 from app.storage import LocalStorage, get_storage
 
 router = APIRouter()
@@ -26,6 +39,12 @@ async def upload_image(
             "IMAGE_TOO_LARGE", f"Images must be {get_settings().max_upload_mb} MB or smaller.", 413
         )
     return await images.upload(user.user_id, raw, file.filename or "image", project_id or None)
+
+
+@router.post("/images/from-url", tags=["images"], status_code=201)
+async def capture_url(body: UrlCapture, user: Principal = Depends(current_user)):
+    """Screenshots a public web page and stores it as an image, ready to analyse."""
+    return await capture.capture(user.user_id, body.url, body.project_id)
 
 
 # ── batches: several images and/or PDFs, one analysis per image or page ──
@@ -54,6 +73,60 @@ async def create_batch(
 @router.get("/batches/{batch_id}", tags=["batches"])
 async def get_batch(batch_id: str, user: Principal = Depends(current_user)):
     return await batches.get(user.user_id, batch_id)
+
+
+@router.delete("/shares/{share_id}", tags=["shares"], status_code=204)
+async def revoke_share(share_id: str, user: Principal = Depends(current_user)):
+    await shares.revoke(user.user_id, share_id)
+
+
+@router.get("/public/shares/{token}", tags=["shares"])
+async def shared_analysis(token: str):
+    """No sign-in: the read-only view behind a share link."""
+    return await shares.public_view(token)
+
+
+@router.post("/projects/{project_id}/study", tags=["projects"], status_code=201)
+async def make_study_set(project_id: str, user: Principal = Depends(current_user)):
+    """Flashcards and quiz questions from the project's analyses, each linked to the boxes it came from."""
+    return await study.generate(user.user_id, project_id)
+
+
+@router.get("/projects/{project_id}/study", tags=["projects"])
+async def get_study_set(project_id: str, user: Principal = Depends(current_user)):
+    return await study.latest(user.user_id, project_id)
+
+
+@router.get("/admin/overview", tags=["admin"])
+async def admin_overview(days: int = Query(14, ge=1, le=90), user: Principal = Depends(current_user)):
+    """Usage, cost, failure rates, prompt-version performance and eval history. Admins only (404 otherwise)."""
+    return await admin.overview(user.user_id, days)
+
+
+@router.get("/integrations", tags=["integrations"])
+async def get_integrations(user: Principal = Depends(current_user)):
+    return await integrations.status(user.user_id)
+
+
+@router.put("/integrations/notion", tags=["integrations"])
+async def connect_notion(body: NotionConnect, user: Principal = Depends(current_user)):
+    """Checks the token and that the integration can see the parent page, then stores the token encrypted."""
+    return await integrations.connect_notion(user.user_id, body.token, body.parent)
+
+
+@router.delete("/integrations/notion", tags=["integrations"], status_code=204)
+async def disconnect_notion(user: Principal = Depends(current_user)):
+    await integrations.disconnect_notion(user.user_id)
+
+
+@router.get("/compare", tags=["analyses"])
+async def compare_analyses(
+    before: str = Query(..., description="Analysis id of the earlier version."),
+    after: str = Query(..., description="Analysis id of the later version."),
+    user: Principal = Depends(current_user),
+):
+    """What changed between two analyses: elements added, removed, relabelled, moved or resized."""
+    return await compare.compare(user.user_id, before, after)
 
 
 @router.delete("/images/{image_id}", tags=["images"], status_code=204)
@@ -128,7 +201,7 @@ async def project_chat(project_id: str, body: ChatIn, user: Principal = Depends(
 # ── usage, stats, tokens, account ──
 @router.get("/usage", tags=["account"])
 async def get_usage(user: Principal = Depends(current_user)):
-    return await usage.today(user.user_id)
+    return {**await usage.today(user.user_id), "isAdmin": admin.is_admin(user.user_id)}
 
 
 @router.get("/stats", tags=["account"])

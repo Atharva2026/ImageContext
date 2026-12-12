@@ -22,8 +22,11 @@ def evidence_items(doc: dict) -> Iterator[tuple[str, dict]]:
     """Every evidence-bearing item in a raw (dict) document with its JSON path."""
     for i, it in enumerate(doc.get("text") or []):
         yield f"text[{i}]", it
+    for i, it in enumerate(doc.get("tables") or []):
+        if isinstance(it, dict):
+            yield f"tables[{i}]", it
     payload = doc.get("payload") or {}
-    for key in ("regions", "components", "entities", "equations", "tables", "figures", "series", "objects"):
+    for key in ("regions", "components", "entities", "equations", "figures", "series", "objects"):
         for i, it in enumerate(payload.get(key) or []):
             if isinstance(it, dict):
                 yield f"payload.{key}[{i}]", it
@@ -110,12 +113,27 @@ def semantic_errors(doc: dict) -> list[str]:
     return errs
 
 
+def _normalise(raw: dict, mode: str) -> dict:
+    """Force the routed mode; accept tables where older prompts put them (document payload)."""
+    raw = copy.deepcopy(raw)
+    payload = raw.setdefault("payload", {}) if isinstance(raw.get("payload"), dict) else {}
+    raw["payload"] = payload
+    payload["mode"] = mode
+    if isinstance(payload.get("tables"), list):
+        raw["tables"] = (raw.get("tables") or []) + payload.pop("tables")
+    for t in raw.get("tables") or []:
+        # Ragged rows are a reading slip, not a reason to reject the table: pad them.
+        rows = t.get("rows") if isinstance(t, dict) else None
+        if isinstance(rows, list) and rows and all(isinstance(r, list) for r in rows):
+            width = max(len(r) for r in rows)
+            t["rows"] = [[str(c) for c in r] + [""] * (width - len(r)) for r in rows]
+    return raw
+
+
 def validate(raw: dict | None, mode: str) -> tuple[ContextDoc | None, list[str]]:
     if raw is None:
         return None, ["The output was not valid JSON."]
-    if (raw.get("payload") or {}).get("mode") != mode:
-        raw = copy.deepcopy(raw)
-        raw.setdefault("payload", {})["mode"] = mode
+    raw = _normalise(raw, mode)
     try:
         doc = ContextDoc.model_validate(raw)
     except ValidationError as exc:
@@ -134,12 +152,21 @@ def salvage(raw: dict | None, mode: str) -> ContextDoc | None:
     doc.setdefault("image_type", "image")
     doc.setdefault("title", "A partial {analysis}")
     doc["summary"] = str(doc.get("summary") or "Only part of this image could be analysed.")
-    for key in ("text", "tags", "uncertain"):
+    doc = _normalise(doc, mode)
+    for key in ("text", "tags", "uncertain", "tables"):
         if not isinstance(doc.get(key), list):
             doc[key] = []
-    payload = doc.get("payload") if isinstance(doc.get("payload"), dict) else {}
-    payload["mode"] = mode
-    doc["payload"] = payload
+    payload = doc["payload"]
+    from app.schemas.context import Table
+
+    def _ok_table(t) -> bool:
+        try:
+            Table.model_validate(t)
+            return True
+        except ValidationError:
+            return False
+
+    doc["tables"] = [t for t in doc["tables"] if _ok_table(t)]
 
     seen: set[str] = set()
     n = 1000
@@ -217,7 +244,7 @@ def _empty_payload(mode: str) -> dict:
             "interactions": [],
         },
         "diagram": {"entities": [], "relationships": [], "process_steps": [], "explanation": ""},
-        "document": {"handwritten": False, "language": "und", "equations": [], "tables": [], "figures": []},
+        "document": {"handwritten": False, "language": "und", "equations": [], "figures": []},
         "chart": {
             "chart_type": "other",
             "title": None,

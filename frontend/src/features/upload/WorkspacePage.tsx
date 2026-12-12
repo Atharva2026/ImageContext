@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Globe } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Mode } from '@/types';
@@ -41,8 +42,8 @@ export function WorkspacePage() {
   const targetProject = projects.find((p) => p.id === projectId);
 
   const start = useMutation({
-    mutationFn: async (input: { file?: File; sample?: (typeof SAMPLES)[number]['key'] }) => {
-      const name = input.file?.name ?? `${input.sample}-sample.png`;
+    mutationFn: async (input: { file?: File; sample?: (typeof SAMPLES)[number]['key']; url?: string }) => {
+      const name = input.file?.name ?? (input.url ? `capturing ${input.url.replace(/^https?:\/\//, '')}` : `${input.sample}-sample.png`);
       setUpload({ name, pct: 4 });
       const tick = window.setInterval(() => setUpload((u) => (u ? { ...u, pct: Math.min(92, u.pct + 9) } : u)), 60);
       try {
@@ -122,6 +123,7 @@ export function WorkspacePage() {
             )
           }
         />
+        {!api.USE_MOCKS && <UrlForm disabled={quotaReached || !online || start.isPending} onSubmit={(url) => start.mutate({ url })} />}
         {failure && (
           <p role="alert" className="mt-3 text-[13px] text-amber">
             {failure.message}
@@ -170,5 +172,36 @@ export function WorkspacePage() {
         </section>
       </main>
     </>
+  );
+}
+
+/** Analyse a public web page: the server screenshots it, then it is analysed like any upload. */
+function UrlForm({ disabled, onSubmit }: { disabled: boolean; onSubmit: (url: string) => void }) {
+  const [url, setUrl] = useState('');
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (url.trim()) onSubmit(url.trim());
+      }}
+      className="mt-3 flex flex-wrap items-center gap-2"
+    >
+      <label htmlFor="page-url" className="flex min-h-[44px] flex-1 items-center gap-2 rounded-ctl border border-line-2 bg-panel px-3 focus-within:border-lime">
+        <Globe size={15} className="text-muted" aria-hidden />
+        <span className="sr-only">Web page link</span>
+        <input
+          id="page-url"
+          type="text"
+          inputMode="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="Or paste a web page link to analyse it, e.g. example.com/pricing"
+          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-muted focus:outline-none"
+        />
+      </label>
+      <button type="submit" className="btn-ghost" disabled={disabled || !url.trim()}>
+        Capture and analyse
+      </button>
+    </form>
   );
 }

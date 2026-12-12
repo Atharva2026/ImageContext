@@ -2,7 +2,7 @@
  * Real backend (FastAPI, blueprint §12). Used by services/api.ts when VITE_API_URL is set.
  * Same function signatures as the mock layer, so no component knows which one it talks to.
  */
-import type { AnalysisRecord, AnalysisSummary, ApiError, ApiToken, Batch, Box2D, RegionAnswer, RegionKind, ChatMessage, Element, Mode, Project, SearchHit, StreamEvent, Usage } from '@/types';
+import type { AnalysisRecord, AnalysisSummary, ApiError, AdminOverview, ApiToken, Batch, Box2D, CompareResult, Integrations, StudySet, ShareLink, SharedAnalysis, RegionAnswer, RegionKind, ChatMessage, Element, Mode, Project, SearchHit, StreamEvent, Usage } from '@/types';
 import type { StreamHandlers } from '@/lib/sse';
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -176,6 +176,7 @@ async function uploadImage(file: Blob, filename: string, projectId?: string | nu
 export async function createAnalysis(input: {
   file?: File;
   sample?: string;
+  url?: string;
   rerunOf?: string;
   mode: Mode;
   projectId?: string | null;
@@ -188,6 +189,8 @@ export async function createAnalysis(input: {
     projectId = input.projectId !== undefined ? input.projectId : prev.projectId;
   } else if (input.file) {
     imageId = (await uploadImage(input.file, input.file.name, projectId)).id;
+  } else if (input.url) {
+    imageId = (await request<{ id: string }>('POST', '/images/from-url', { url: input.url, project_id: projectId ?? undefined })).id;
   } else {
     const name = SAMPLE_FILES[input.sample ?? 'ui'] ?? SAMPLE_FILES.ui;
     const blob = await (await fetch(`/samples/${name}.png`)).blob();
@@ -231,6 +234,23 @@ export async function addElement(id: string, el: { box_2d: Box2D; label: string;
   return getAnalysis(id);
 }
 
+export const compareAnalyses = (before: string, after: string) =>
+  request<CompareResult>('GET', `/compare?before=${encodeURIComponent(before)}&after=${encodeURIComponent(after)}`);
+
+export const createShare = (id: string) => request<ShareLink>('POST', `/analyses/${id}/shares`);
+export const listShares = (id: string) => request<ShareLink[]>('GET', `/analyses/${id}/shares`);
+export const revokeShare = (shareId: string) => request<void>('DELETE', `/shares/${shareId}`);
+export const getShared = (token: string) => request<SharedAnalysis>('GET', `/public/shares/${encodeURIComponent(token)}`);
+
+export const getAdminOverview = (days: number) => request<AdminOverview>('GET', `/admin/overview?days=${days}`);
+export const getIntegrations = () => request<Integrations>('GET', '/integrations');
+export const connectNotion = (token: string, parent: string) => request<Integrations>('PUT', '/integrations/notion', { token, parent });
+export const disconnectNotion = () => request<void>('DELETE', '/integrations/notion');
+export const sendToNotion = (id: string) => request<{ url: string; pageId: string; blocks: number; image: boolean }>('POST', `/analyses/${id}/notion`);
+
+export const getStudySet = (projectId: string) => request<StudySet>('GET', `/projects/${projectId}/study`);
+export const makeStudySet = (projectId: string) => request<StudySet>('POST', `/projects/${projectId}/study`);
+
 export async function updateBlock(id: string, path: string, content: string) {
   await request('PATCH', `/analyses/${id}/blocks/${encodeURIComponent(path)}`, { content });
   return getAnalysis(id);
@@ -269,12 +289,12 @@ export async function sendChat(id: string, text: string): Promise<ChatMessage[]>
   return out;
 }
 
-export async function exportAnalysis(id: string, format: 'md' | 'json' | 'pack' | 'tokens') {
+export async function exportAnalysis(id: string, format: 'md' | 'json' | 'pack' | 'tokens' | 'csv' | 'obsidian') {
   const res = await fetch(`${BASE}/analyses/${id}/export?format=${format}`, { headers: await headers() });
   if (!res.ok) return fail(res);
   const filename = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? `context.${format}`;
   const mime = (res.headers.get('content-type') ?? 'text/plain').split(';')[0];
-  return { filename, mime, content: await res.text() };
+  return { filename, mime, content: format === 'obsidian' ? await res.blob() : await res.text() };
 }
 
 // ---------------------------------------------------------------------------

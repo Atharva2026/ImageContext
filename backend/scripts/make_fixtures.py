@@ -75,6 +75,18 @@ FIXTURES = {
             ],
             "tags": ["dashboard", "travel", "booking", "sidebar layout"],
             "uncertain": [{"ref_id": "el_5", "note": "Text is truncated by the card width."}],
+            "tables": [
+                {
+                    **ev("el_41", [770, 195, 940, 920], 0.9),
+                    "caption": "Recent bookings",
+                    "has_header": False,
+                    "rows": [
+                        ["Lisbon → Porto", "Train · Feb 02", "$64"],
+                        ["Hotel Avenida", "3 nights · Feb 02", "$412"],
+                        ["SFO → DPS", "Flight · Mar 14", "$808"],
+                    ],
+                }
+            ],
             "payload": {
                 "mode": "ui",
                 "layout_type": "fixed sidebar + main content",
@@ -375,6 +387,34 @@ FIXTURES = {
         "read_region": {},
     },
 }
+
+
+def _travel_v2() -> dict:
+    """The redesigned dashboard in samples/travel-dashboard-v2.png (see scripts/make_v2_sample.py)."""
+    import copy
+
+    fx = copy.deepcopy(FIXTURES["travel-dashboard"])
+    doc = fx["doc"]
+    doc["summary"] = doc["summary"].replace("“Book flight”", "“Book now”")
+    text = {t["id"]: t for t in doc["text"]}
+    text["el_3"].update(text="Good evening, Mira", box_2d=[135, 181, 185, 413])
+    text["el_28"].update(text="Book now", box_2d=[592, 661, 616, 727])
+    doc["text"] = [t for t in doc["text"] if t["id"] != "el_29"]
+    doc["text"].append(
+        {**ev("el_42", [285, 720, 304, 783], 0.93), "text": "Price alert on", "role": "caption"}
+    )
+    p = doc["payload"]
+    p["components"] = [c for c in p["components"] if c["id"] != "el_8"]
+    for c in p["components"]:
+        if c["id"] == "el_6":
+            c.update(label="Book now", box_2d=[570, 588, 635, 800])
+    p["interactions"] = [
+        i.replace("Book flight", "Book now") for i in p["interactions"] if not i.startswith("Manage trip")
+    ]
+    return fx
+
+
+FIXTURES["travel-dashboard-v2"] = _travel_v2()
 
 
 def main() -> None:

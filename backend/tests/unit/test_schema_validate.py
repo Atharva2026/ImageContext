@@ -97,4 +97,58 @@ def test_salvage_gives_up_on_garbage():
 
 def test_v1_documents_are_migrated():
     doc = load_doc({"schema_version": "1.0", "summary": "old", "tags": ["a"], "confidence_notes": ["blurry"]})
-    assert doc.schema_version == "2.0" and doc.uncertain[0].note == "blurry" and doc.payload.mode == "general"
+    assert doc.schema_version == "2.1" and doc.uncertain[0].note == "blurry" and doc.payload.mode == "general"
+
+
+def test_v2_0_document_tables_move_to_the_top_level():
+    old = {
+        "schema_version": "2.0",
+        "image_type": "page",
+        "title": "A {page}",
+        "summary": "s",
+        "text": [],
+        "tags": [],
+        "uncertain": [],
+        "payload": {
+            "mode": "document",
+            "handwritten": False,
+            "language": "en",
+            "equations": [],
+            "figures": [],
+            "tables": [{"id": "el_1", "box_2d": None, "confidence": 0.9, "rows": [["a", "b"]]}],
+        },
+    }
+    doc = load_doc(old)
+    assert doc.schema_version == "2.1" and doc.tables[0].rows == [["a", "b"]]
+    assert old["payload"]["tables"]  # the stored dict is not mutated
+
+
+def test_tables_are_accepted_from_old_prompts_and_ragged_rows_padded():
+    raw = {
+        "image_type": "page",
+        "title": "A {page}",
+        "summary": "s",
+        "text": [
+            {"id": "el_2", "box_2d": [10, 10, 40, 300], "confidence": 0.9, "text": "Name", "role": "label"}
+        ],
+        "tags": [],
+        "uncertain": [],
+        "payload": {
+            "mode": "document",
+            "handwritten": False,
+            "language": "en",
+            "equations": [],
+            "figures": [],
+            "tables": [
+                {
+                    "id": "el_1",
+                    "box_2d": [10, 10, 200, 900],
+                    "confidence": 0.8,
+                    "has_header": True,
+                    "rows": [["Name", "Qty", "Price"], ["Tea", "2"]],
+                }
+            ],
+        },
+    }
+    doc, errs = validate(raw, "document")
+    assert not errs and doc.tables[0].rows[1] == ["Tea", "2", ""] and doc.tables[0].has_header

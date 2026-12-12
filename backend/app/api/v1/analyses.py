@@ -18,7 +18,7 @@ from app.schemas.api import (
     Resolve,
 )
 from app.services import analyses as svc
-from app.services import chat, exports
+from app.services import chat, exports, shares
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
 
@@ -157,16 +157,36 @@ async def add_element(analysis_id: str, body: ElementAdd, user: Principal = Depe
     return await svc.add_element(user.user_id, analysis_id, body.model_dump())
 
 
+@router.post("/{analysis_id}/notion")
+async def send_to_notion(analysis_id: str, user: Principal = Depends(current_user)):
+    """Creates a page under the connected Notion parent page."""
+    from app.services import integrations
+
+    return await integrations.send_to_notion(user.user_id, analysis_id)
+
+
+@router.post("/{analysis_id}/shares", status_code=201)
+async def create_share(analysis_id: str, user: Principal = Depends(current_user)):
+    """A read-only link anyone can open. Revoke it with DELETE /shares/{id}."""
+    return await shares.create(user.user_id, analysis_id)
+
+
+@router.get("/{analysis_id}/shares")
+async def list_shares(analysis_id: str, user: Principal = Depends(current_user)):
+    return await shares.list_for(user.user_id, analysis_id)
+
+
 @router.get("/{analysis_id}/export")
 async def export(
     analysis_id: str,
-    format: str = Query("md", pattern="^(md|json|pack|tokens)$"),
+    format: str = Query("md", pattern="^(md|json|pack|tokens|csv|obsidian)$"),
+    table: int = Query(1, ge=1, description="For format=csv: which table, counting from 1."),
     user: Principal = Depends(current_user),
 ):
-    body, media, filename, extra = await exports.export(user.user_id, analysis_id, format)
+    body, media, filename, extra = await exports.export(user.user_id, analysis_id, format, table)
     return Response(
         body,
-        media_type=f"{media}; charset=utf-8",
+        media_type=media if isinstance(body, bytes) else f"{media}; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
             **extra,

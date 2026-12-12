@@ -209,6 +209,18 @@ async def view(owner: str, analysis_id: str) -> dict:
         if doc
         else [],
         "palette": [p.model_dump() for p in doc.palette] if doc else [],
+        "tables": [
+            {
+                "id": t.id,
+                "caption": t.caption,
+                "hasHeader": t.has_header,
+                "rows": t.rows,
+                "confidence": t.confidence,
+            }
+            for t in doc.tables
+        ]
+        if doc
+        else [],
         "stages": [
             {"name": st.get("name", st.get("stage")), "detail": st.get("detail", ""), "ms": st.get("ms", 0)}
             for st in stages
@@ -460,6 +472,7 @@ EDITABLE = {
     "summary",
     "elements",
     "text",
+    "tables",
     "payload",
     "payload.explanation",
     "palette",
@@ -470,8 +483,10 @@ EDITABLE = {
 
 
 def _check_path(path: str, doc: ContextDoc) -> None:
-    if path not in EDITABLE or (
-        path == "payload.explanation" and doc.payload.mode not in ("diagram", "chart")
+    if (
+        path not in EDITABLE
+        or (path == "payload.explanation" and doc.payload.mode not in ("diagram", "chart"))
+        or (path == "tables" and not doc.tables)
     ):
         raise AppError("UNKNOWN_BLOCK", f'There is no block "{path}".', 404)
 

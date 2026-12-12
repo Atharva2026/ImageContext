@@ -1,5 +1,5 @@
-export function downloadText(filename: string, content: string, mime: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+export function downloadText(filename: string, content: string | Blob, mime: string) {
+  const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type: mime }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;

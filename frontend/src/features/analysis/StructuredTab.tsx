@@ -14,6 +14,7 @@ import { copyText, downloadText } from '@/lib/download';
 import { estimateTokens, formatInt } from '@/lib/format';
 import { renderContextPack } from '@/features/editor/blocks';
 import { revealInPanel } from '@/lib/reveal';
+import { TablesSection } from './TablesSection';
 
 export function StructuredTab({ analysis, layers }: { analysis: AnalysisRecord; layers: LayerState }) {
   const qc = useQueryClient();
@@ -88,6 +89,8 @@ export function StructuredTab({ analysis, layers }: { analysis: AnalysisRecord; 
           ))}
         </ul>
       </section>
+
+      <TablesSection tables={analysis.tables ?? []} baseName={base} />
 
       {analysis.uncertain.length > 0 && (
         <section aria-labelledby="unsure-h" className="space-y-3">

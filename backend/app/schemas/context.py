@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "2.0"
+SCHEMA_VERSION = "2.1"
 Mode = Literal["ui", "diagram", "document", "chart", "general"]
 
 # Fields that code fills. They are removed from the schema sent to the model.
@@ -83,8 +83,12 @@ class Equation(Evidence):
 
 
 class Table(Evidence):
-    caption: str | None = None
-    rows: list[list[str]] = Field(description="Cell text, first row is the header if there is one.")
+    caption: str | None = Field(None, description="The table's title or the heading above it, if any.")
+    has_header: bool = Field(False, description="true if the first row is a header row.")
+    rows: list[list[str]] = Field(
+        description='Cell text row by row, exactly as shown. Every row has the same number of cells; use "" for an '
+        'empty cell and "UNREADABLE" for one you cannot read.'
+    )
 
 
 class DocumentPayload(_Base):
@@ -92,7 +96,6 @@ class DocumentPayload(_Base):
     handwritten: bool
     language: str = Field(description="ISO 639-1 code of the main language.")
     equations: list[Equation]
-    tables: list[Table]
     figures: list[DetectedObject] = Field(description="Sketches, diagrams or images inside the page.")
 
 
@@ -155,7 +158,7 @@ class PaletteEntry(_Base):
 
 
 class ContextDoc(_Base):
-    schema_version: Literal["2.0"] = SCHEMA_VERSION
+    schema_version: Literal["2.1"] = SCHEMA_VERSION
     image_type: str = Field(description='What the image is, e.g. "web dashboard screenshot".')
     title: str = Field(
         description="A short title (3-7 words). Wrap exactly one evocative word in {braces}, e.g. "
@@ -165,6 +168,11 @@ class ContextDoc(_Base):
     text: list[TextItem] = Field(description="Visible text in reading order.")
     tags: list[str]
     uncertain: list[Uncertain] = Field(description="Anything partly illegible, cut off or ambiguous.")
+    tables: list[Table] = Field(
+        default_factory=list,
+        description="Every table or grid of rows and columns (data tables, lists laid out in columns, "
+        "spreadsheets). Empty if there are none.",
+    )
     payload: Payload
     # filled by code, not by the model:
     palette: list[PaletteEntry] = []
@@ -271,7 +279,7 @@ def migrate_doc(data: dict) -> dict:
     version = data.get("schema_version", "1.0")
     if version == "1.0":  # v1 stored free-text "confidence notes" and had no payload union
         data = {
-            "schema_version": "2.0",
+            "schema_version": "2.1",
             "image_type": data.get("image_type", "image"),
             "title": data.get("title", "Untitled {image}"),
             "summary": data.get("summary", ""),
@@ -282,6 +290,13 @@ def migrate_doc(data: dict) -> dict:
             "palette": data.get("palette", []),
             "image_meta": data.get("image_meta", {}),
         }
+        return data
+    if version == "2.0":  # 2.0 kept tables inside the document payload only
+        data = copy.deepcopy(data)
+        payload = data.get("payload") or {}
+        data["tables"] = data.get("tables") or payload.pop("tables", None) or []
+        payload.pop("tables", None)
+        data["schema_version"] = "2.1"
     return data
 
 

@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronLeft, ChevronRight, Download, RotateCw, ScanSearch } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, ChevronLeft, ChevronRight, Download, ExternalLink, RotateCw, ScanSearch, X } from 'lucide-react';
 import type { AnalysisRecord, Mode } from '@/types';
 import * as api from '@/services/api';
 import { LAYERS, MODES, modeLabel } from '@/lib/layers';
 import { useHotkeys } from '@/lib/keyboard';
 import { copyText, downloadText } from '@/lib/download';
 import { formatInt, formatMs, formatUsd, relativeTime, shortHash } from '@/lib/format';
+import { plainTitle } from '@/features/editor/blocks';
 import { renderContextPack } from '@/features/editor/blocks';
 import { MarkdownTab } from '@/features/editor/MarkdownTab';
 import { ChatTab } from '@/features/chat/ChatTab';
 import { TopBar, SearchPill } from '@/components/AppShell';
 import { BoxOverlay } from '@/components/BoxOverlay';
 import { RegionAsk } from './RegionAsk';
+import { SharePopover } from '@/features/share/SharePopover';
 import { LayerToggle } from '@/components/LayerToggle';
 import { ColourStrip } from '@/components/ColourStrip';
 import { PipelineLog } from '@/components/PipelineLog';
@@ -57,10 +59,23 @@ export function ResultsView({ analysis: a, forcePartial = false }: { analysis: A
     onSuccess: ({ analysisId }) => navigate(`/analyses/${analysisId}`),
   });
 
+  const [notice, setNotice] = useState<{ text: string; href?: string; tone: 'ok' | 'error' } | null>(null);
+  const integrations = useQuery({ queryKey: ['integrations'], queryFn: api.getIntegrations, enabled: !api.USE_MOCKS, staleTime: 60_000 });
+  const notion = useMutation({
+    mutationFn: () => api.sendToNotion(a.id),
+    onMutate: () => setNotice({ text: 'Sending to Notion…', tone: 'ok' }),
+    onSuccess: (r) => setNotice({ text: r.image ? 'Sent to Notion.' : 'Sent to Notion, without the image (Notion refused the upload).', href: r.url, tone: 'ok' }),
+    onError: (e) => setNotice({ text: e.message, tone: 'error' }),
+  });
+
   const doExport = async (format: api.ExportFormat) => {
     if (format === 'pack') return copyText(renderContextPack(a));
-    const out = await api.exportAnalysis(a.id, format);
-    downloadText(out.filename, out.content, out.mime);
+    try {
+      const out = await api.exportAnalysis(a.id, format);
+      downloadText(out.filename, out.content, out.mime);
+    } catch (e) {
+      setNotice({ text: (e as Error).message, tone: 'error' });
+    }
   };
 
   const onBoxClick = (id: string) => {
@@ -108,6 +123,8 @@ export function ResultsView({ analysis: a, forcePartial = false }: { analysis: A
         <div className="flex-1" />
         <div className="flex items-center gap-2">
           <SearchPill />
+          <SharePopover analysisId={a.id} />
+          <CompareMenu analysis={a} />
           <Menu
             label="Re-run as"
             trigger={({ open, toggle: t, id }) => (
@@ -137,6 +154,14 @@ export function ResultsView({ analysis: a, forcePartial = false }: { analysis: A
               { id: 'json', label: 'context.json', hint: 'JSON', onSelect: () => doExport('json') },
               { id: 'pack', label: 'Copy context pack', hint: 'for agents', onSelect: () => doExport('pack') },
               ...(a.mode === 'ui' ? [{ id: 'tokens', label: 'design-tokens.json', hint: 'UI only', onSelect: () => doExport('tokens') }] : []),
+              ...(api.USE_MOCKS
+                ? []
+                : [
+                    { id: 'obsidian', label: 'Obsidian note', hint: '.zip with image', onSelect: () => doExport('obsidian') },
+                    integrations.data?.notion
+                      ? { id: 'notion', label: 'Send to Notion', hint: integrations.data.notion.parentTitle, disabled: notion.isPending, onSelect: () => notion.mutate() }
+                      : { id: 'notion', label: 'Connect Notion…', hint: 'in Settings', onSelect: () => navigate('/settings#notion') },
+                  ]),
             ]}
           />
         </div>
@@ -206,6 +231,23 @@ export function ResultsView({ analysis: a, forcePartial = false }: { analysis: A
         </AnalysisPanel>
       </main>
 
+      {notice && (
+        <div
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+          className={`fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-card border bg-raised px-4 py-3 text-[13.5px] shadow-lg ${notice.tone === 'error' ? 'border-amber/50 text-amber' : 'border-line-3 text-ink'}`}
+        >
+          <span className="flex-1">{notice.text}</span>
+          {notice.href && (
+            <a href={notice.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-lime hover:underline">
+              Open <ExternalLink size={13} aria-hidden />
+            </a>
+          )}
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="text-muted hover:text-ink">
+            <X size={14} aria-hidden />
+          </button>
+        </div>
+      )}
+
       <footer className="border-t border-line-1 bg-bg px-4 py-3 md:px-6 max-md:pb-[130px]">
         <p className="flex flex-wrap gap-x-2 gap-y-1 font-mono text-[11px] text-muted">
           {[
@@ -249,5 +291,40 @@ function BatchStepper({ batch }: { batch: NonNullable<AnalysisRecord['batch']> }
         <ChevronRight size={15} aria-hidden />
       </button>
     </div>
+  );
+}
+
+/** "Compare with…": earlier or later analyses to diff against, same kind of image first. */
+function CompareMenu({ analysis: a }: { analysis: AnalysisRecord }) {
+  const navigate = useNavigate();
+  const { data = [] } = useQuery({ queryKey: ['analyses', 'recent'], queryFn: () => api.listAnalyses() });
+  const others = data
+    .filter((x) => x.id !== a.id && (x.status === 'succeeded' || x.status === 'partial'))
+    .sort((x, y) => Number(y.mode === a.mode) - Number(x.mode === a.mode))
+    .slice(0, 8);
+  if (api.USE_MOCKS || !others.length) return null;
+  return (
+    <Menu
+      label="Compare with"
+      trigger={({ open, toggle: t, id }) => (
+        <button type="button" className="btn-ghost max-sm:!px-3" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={t}>
+          <ArrowLeftRight size={15} aria-hidden />
+          <span className="max-lg:sr-only">Compare…</span>
+        </button>
+      )}
+      items={others.map((x) => {
+        const older = new Date(x.createdAt) < new Date(a.createdAt);
+        return {
+          id: x.id,
+          label: (
+            <span className="block max-w-[260px] truncate">
+              {plainTitle(x.title)} <span className="font-mono text-[11px] text-muted">{x.image.filename}</span>
+            </span>
+          ),
+          hint: older ? 'earlier' : 'later',
+          onSelect: () => navigate(older ? `/compare?before=${x.id}&after=${a.id}` : `/compare?before=${a.id}&after=${x.id}`),
+        };
+      })}
+    />
   );
 }

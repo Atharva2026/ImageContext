@@ -248,12 +248,21 @@ async def test_exports(client):
     pack = await client.get(f"{base}?format=pack", headers=H)
     assert pack.headers["x-token-count"].isdigit() and "<image_context" in pack.text
     doc = (await client.get(f"{base}?format=json", headers=H)).json()
-    assert doc["schema_version"] == "2.0" and doc["palette"]
+    assert doc["schema_version"] == "2.1" and doc["palette"]
+    assert doc["tables"][0]["rows"][1] == ["Hotel Avenida", "3 nights · Feb 02", "$412"]
+    csv = await client.get(f"{base}?format=csv", headers=H)
+    assert csv.headers["content-type"].startswith("text/csv")
+    assert csv.text.splitlines()[0] == "Lisbon → Porto,Train · Feb 02,$64"
+    assert (await client.get(f"{base}?format=csv&table=2", headers=H)).status_code == 404
+    md = (await client.get(f"{base}?format=md", headers=H)).text
+    assert "## Tables" in md and "| SFO → DPS | Flight · Mar 14 | $808 |" in md
     tokens = (await client.get(f"{base}?format=tokens", headers=H)).json()
     assert tokens["components"] and tokens["color"]["palette-1"]["$value"].startswith("#")
     chart = await analyse(client, "revenue-chart", user=user)
     r = await client.get(f"/api/v1/analyses/{chart['id']}/export?format=tokens", headers=H)
     assert r.status_code == 422
+    r = await client.get(f"/api/v1/analyses/{chart['id']}/export?format=csv", headers=H)
+    assert r.status_code == 422 and "No tables" in r.json()["error"]["message"]
 
 
 async def test_chat_cites_elements_and_is_stored(client):

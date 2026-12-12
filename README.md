@@ -6,6 +6,8 @@ Turns screenshots, diagrams, handwritten notes and charts into structured, searc
 frontend/     Vite + React + TS + Tailwind. Mocks when VITE_API_URL is unset.
 backend/      FastAPI, Postgres job queue, 10-stage pipeline, hybrid search, chat, exports.
 mcp_server/   MCP server: search_contexts, get_context, analyze_image.
+extension/    Chrome extension: analyse the visible part of the current tab.
+desktop/      macOS shortcut script: select part of the screen and analyse it.
 evals/        Golden set + harness that scores a model/prompt version.
 docs/         Design decisions.
 ```
@@ -15,6 +17,14 @@ What you can do with it:
 - **Analyse one image.** Drop, paste or pick a screenshot, diagram, note or chart. You get elements with boxes, text, a palette, and Markdown/JSON you can edit, export, chat with and search.
 - **Batches and PDFs.** Drop several files at once, or a PDF (up to 30 pages). Each image or page becomes its own analysis, and the batch page shows progress. Inside a batch, `[` and `]` step between pages. The whole batch is checked first (types, sizes, daily quota), so either all of it is stored or none of it is.
 - **Ask about a region.** On an analysis, press `R` (or "Ask about a region") and drag a box. The crop goes to the model with your question. If the answer is useful, name it and add it as a verified element; that saves a new version and the element becomes searchable.
+- **Tables.** Tables in an image come out as rows you can copy as CSV or download (`format=csv`), and they appear as Markdown tables in the export.
+- **Compare two versions.** From an analysis, "Compare…" picks another one (say v1 and v2 of a design) and shows what was added, removed, moved, resized or reworded, plus palette changes, with the boxes drawn on both images. Try it with `samples/travel-dashboard.png` and `samples/travel-dashboard-v2.png`.
+- **Share read-only.** "Share" makes a link (`/s/<token>`) that shows the image, boxes, elements, tables and text, but not chat, projects or costs. Links count views and can be revoked; a revoked link shows nothing. Set `PUBLIC_APP_URL` to the frontend's address so links point at it.
+- **Flashcards and a quiz.** On a project, "Study" writes flashcards and multiple-choice questions from its analyses. Every card links back to the box on the image it came from; anything the model returns that does not point at a real element is dropped.
+- **Obsidian and Notion.** Export → "Obsidian note" downloads a zip with a Markdown note (frontmatter and tags) and the image beside it. For Notion, connect an internal integration and a parent page in Settings; Export → "Send to Notion" then creates a page with the image, headings, lists and tables. The Notion token is stored encrypted.
+- **Analyse a web page.** Paste a link under the drop zone and the server screenshots the page in a headless browser, then analyses it. It is off by default; see "Web page capture" below.
+- **Admin.** User ids in `ADMIN_USER_IDS` get an Admin page: analyses, failure and cache rates, latency, cost per user and per day, how each prompt version and model performs, the top errors, and the eval history from `evals/reports`. Everyone else gets a 404.
+- **From the browser or the desktop.** The [extension](extension/README.md) analyses the current tab; the [desktop script](desktop/README.md) analyses whatever area of the screen you select, bound to a key through Shortcuts.
 
 ## Run it
 
@@ -29,7 +39,7 @@ or a local Postgres 17 on port 54329 with databases `imagecontext` and `imagecon
 **2. Backend.**
 
 ```bash
-cd backend && uv sync && cp ../.env.example .env
+cd backend && uv sync && cp .env.example .env
 ```
 
 ```bash
@@ -50,7 +60,15 @@ With no `GEMINI_API_KEY` the **fake provider** answers. It replays recorded mode
 cd frontend && VITE_API_URL=http://localhost:8000 npm run dev
 ```
 
-Leave `VITE_API_URL` unset to run the UI on its in-memory mocks.
+Leave `VITE_API_URL` unset to run the UI on its in-memory mocks. The mocks cover single analyses; batches, compare, sharing, study sets, Notion, web pages and the admin page need the backend.
+
+**Web page capture (optional).** It uses Playwright, which is not part of the default install:
+
+```bash
+cd backend && uv sync --extra web && .venv/bin/playwright install chromium
+```
+
+Then set `URL_CAPTURE_ENABLED=true` in `backend/.env`. To use an installed Google Chrome instead of downloading Chromium, set `URL_CAPTURE_BROWSER=chrome`. The server only fetches http(s) on ports 80 and 443, refuses links with credentials, and checks every request the page makes (redirects, scripts, images) against private, loopback and link-local addresses, so a pasted link cannot reach your internal network.
 
 ## Docker
 
@@ -75,7 +93,7 @@ Locally the backend runs with `AUTH_MODE=dev`: every request is one dev user, an
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-64 tests: unit tests (schema, ingest/EXIF stripping, validation, render, search, retry/breaker, quota errors), plus integration tests against Postgres. The integration tests cover the full pipeline, two-user isolation, repair and partial results, requeue on provider errors and the refund, stale-heartbeat sweep, cache, quota, block editing and versions, exports, chat, tokens, cascade delete, signed URLs, Supabase token checks, batches and PDFs, and region questions.
+95 tests: unit tests (schema, ingest/EXIF stripping, validation, render, search, retry/breaker, quota errors), plus integration tests against Postgres. The integration tests cover the full pipeline, two-user isolation, repair and partial results, requeue on provider errors and the refund, stale-heartbeat sweep, cache, quota, block editing and versions, exports (including CSV and the Obsidian zip), chat, tokens, cascade delete, signed URLs, Supabase token checks, batches and PDFs, region questions, compare, share links, study sets, the Notion push (against a fake Notion API), web page capture and its address checks, and the admin view.
 
 ```bash
 cd frontend && npm run typecheck && npm test
@@ -99,6 +117,8 @@ Create the token in Settings → API tokens (or `POST /api/v1/tokens`).
 
 ## Production checklist
 
-- `ENV=prod`, `AUTH_MODE=supabase`, a real `SIGNING_SECRET`. The app refuses to start without the last two.
+- `ENV=prod`, `AUTH_MODE=supabase`, a real `SIGNING_SECRET`. The app refuses to start without the last two. `SIGNING_SECRET` also encrypts saved Notion tokens, so changing it means users connect Notion again.
+- `PUBLIC_APP_URL` set to the frontend's public address, so share links work.
+- `ADMIN_USER_IDS` set to the people who run the server.
 - `STORAGE_BACKEND=supabase` with a private bucket; images are only ever served through signed URLs.
 - Postgres with pgvector (Supabase has it). RLS policies are created by the migration when `auth.uid()` exists.

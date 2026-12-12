@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { FolderOpen, Library, ScanLine, Search, Settings } from 'lucide-react';
+import { Activity, FolderOpen, Library, ScanLine, Search, Settings } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import * as api from '@/services/api';
 import { usePalette } from '@/features/search/palette';
 import { modKeyLabel } from '@/lib/keyboard';
 import { useOnline } from '@/lib/online';
@@ -37,9 +39,11 @@ export function SearchPill({ className }: { className?: string }) {
 }
 
 export function NavLinks() {
+  const usage = useQuery({ queryKey: ['usage'], queryFn: api.getUsage, staleTime: 60_000 });
+  const items = usage.data?.isAdmin ? [...NAV, { to: '/admin', label: 'Admin', icon: Activity, end: false }] : NAV;
   return (
     <nav aria-label="Main" className="flex items-center gap-0.5">
-      {NAV.map(({ to, label, icon: Icon, end }) => (
+      {items.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}

@@ -193,6 +193,19 @@ class FakeProvider:
             }
         )
 
+    async def complete_json(
+        self, system: str, prompt: str, schema: dict, *, task: str, material: dict | None = None
+    ) -> ProviderResult:
+        self.calls.append(f"complete_json:{task}")
+        self._maybe_fail()
+        if r := self._scripted("complete_json"):
+            return r
+        if task == "study":
+            from app.providers.offline_study import build
+
+            return self._result(build((material or {}).get("analyses", [])))
+        return self._result(None, raw="(offline demo provider) no offline answer for this task")
+
     async def complete_text(self, system: str, prompt: str) -> ProviderResult:
         self.calls.append("complete_text")
         if r := self._scripted("complete_text"):
@@ -306,7 +319,6 @@ def _offline_doc(image: bytes, mode: str) -> dict:
             "handwritten": False,
             "language": "und",
             "equations": [],
-            "tables": [],
             "figures": [],
         }
     elif mode == "chart":

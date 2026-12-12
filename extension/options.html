@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ImageContext extension settings</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="options">
+  <p class="label">ImageContext</p>
+  <h1>Extension settings</h1>
+  <form id="form">
+    <label class="field"><span>API server</span><input id="apiUrl" type="url" required placeholder="http://localhost:8000" /></label>
+    <label class="field"><span>App (where results open)</span><input id="appUrl" type="url" required placeholder="http://localhost:5173" /></label>
+    <label class="field">
+      <span>API token</span>
+      <input id="token" type="password" autocomplete="off" placeholder="ick_…" />
+      <small>Create one in the app under Settings → API tokens. It is kept in this browser profile only.</small>
+    </label>
+    <button class="primary" type="submit">Save and test</button>
+    <p id="status" role="status" class="status"></p>
+  </form>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

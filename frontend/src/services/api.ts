@@ -6,7 +6,13 @@ import type {
   AnalysisRecord,
   AnalysisSummary,
   ApiToken,
+  AdminOverview,
   Batch,
+  Integrations,
+  StudySet,
+  ShareLink,
+  SharedAnalysis,
+  CompareResult,
   Box2D,
   RegionAnswer,
   RegionKind,
@@ -94,12 +100,14 @@ export async function getAnalysis(id: string): Promise<AnalysisRecord> {
 export async function createAnalysis(input: {
   file?: File;
   sample?: keyof typeof samples;
+  url?: string;
   rerunOf?: string;
   mode: Mode;
   projectId?: string | null;
   demo?: RunDemo;
 }): Promise<{ analysisId: string }> {
   if (!USE_MOCKS) return http.createAnalysis(input);
+  if (input.url) return fail('NOT_AVAILABLE', 'Analysing a web page needs the backend (set VITE_API_URL).');
   await wait(350);
   if (usage.analysesToday >= usage.dailyQuota)
     fail('QUOTA_EXCEEDED', `You have used all ${usage.dailyQuota} analyses for today.`);
@@ -298,6 +306,58 @@ export async function addElement(id: string, el: { box_2d: Box2D; label: string;
   return structuredClone(a);
 }
 
+export async function compareAnalyses(before: string, after: string): Promise<CompareResult> {
+  if (!USE_MOCKS) return http.compareAnalyses(before, after);
+  return fail('NOT_AVAILABLE', 'Comparing two versions needs the backend (set VITE_API_URL).');
+}
+
+// ---------------------------------------------------------------------------
+// Share links. The mock keeps them in memory, so they only open in this tab.
+// ---------------------------------------------------------------------------
+const shareLinks = new Map<string, ShareLink & { analysisId: string }>();
+
+export async function createShare(id: string): Promise<ShareLink> {
+  if (!USE_MOCKS) return http.createShare(id);
+  getOr404(id);
+  const token = crypto.randomUUID().replace(/-/g, '');
+  const link = { id: `sh_${token.slice(0, 8)}`, token, url: `${location.origin}/s/${token}`, createdAt: new Date().toISOString(), views: 0, lastViewedAt: null, analysisId: id };
+  shareLinks.set(token, link);
+  return link;
+}
+
+export async function listShares(id: string): Promise<ShareLink[]> {
+  if (!USE_MOCKS) return http.listShares(id);
+  return [...shareLinks.values()].filter((s) => s.analysisId === id).reverse();
+}
+
+export async function revokeShare(shareId: string): Promise<void> {
+  if (!USE_MOCKS) return http.revokeShare(shareId);
+  for (const [t, s] of shareLinks) if (s.id === shareId) shareLinks.delete(t);
+}
+
+export async function getShared(token: string): Promise<SharedAnalysis> {
+  if (!USE_MOCKS) return http.getShared(token);
+  const link = shareLinks.get(token) ?? fail('NOT_FOUND', 'This link does not exist or was turned off.');
+  const a = getOr404(link.analysisId);
+  link.views += 1;
+  return {
+    title: a.title, imageType: null, summary: a.overrides.summary ?? a.summary, mode: a.mode, elements: a.elements, palette: a.palette,
+    tables: a.tables ?? [], tags: a.tags, version: a.version, image: a.image,
+    blocks: renderBlocks(a).map((b) => ({ path: b.path, title: b.title, content: b.content })),
+    sharedAt: link.createdAt, analysedAt: a.createdAt,
+  };
+}
+
+export async function getStudySet(projectId: string): Promise<StudySet> {
+  if (!USE_MOCKS) return http.getStudySet(projectId);
+  return fail('NOT_FOUND', 'Study sets need the backend (set VITE_API_URL).');
+}
+
+export async function makeStudySet(projectId: string): Promise<StudySet> {
+  if (!USE_MOCKS) return http.makeStudySet(projectId);
+  return fail('NOT_AVAILABLE', 'Study sets need the backend (set VITE_API_URL).');
+}
+
 export async function updateBlock(id: string, path: string, content: string) {
   if (!USE_MOCKS) return http.updateBlock(id, path, content);
   await wait(200);
@@ -353,7 +413,7 @@ export async function sendChat(id: string, text: string): Promise<ChatMessage[]>
   return msgs;
 }
 
-export type ExportFormat = 'md' | 'json' | 'pack' | 'tokens';
+export type ExportFormat = 'md' | 'json' | 'pack' | 'tokens' | 'csv' | 'obsidian';
 
 export async function exportAnalysis(id: string, format: ExportFormat) {
   if (!USE_MOCKS) return http.exportAnalysis(id, format);
@@ -370,7 +430,33 @@ export async function exportAnalysis(id: string, format: ExportFormat) {
       return { filename: `${base}.context-pack.txt`, mime: 'text/plain', content: renderContextPack(a) };
     case 'tokens':
       return { filename: `${base}.design-tokens.json`, mime: 'application/json', content: renderDesignTokens(a) };
+    default:
+      return fail('NOT_AVAILABLE', 'This export needs the backend (set VITE_API_URL).');
   }
+}
+
+export async function getAdminOverview(days: number): Promise<AdminOverview> {
+  if (!USE_MOCKS) return http.getAdminOverview(days);
+  return fail('NOT_FOUND', 'The admin view needs the backend.');
+}
+
+export async function getIntegrations(): Promise<Integrations> {
+  if (!USE_MOCKS) return http.getIntegrations();
+  return { notion: null };
+}
+
+export async function connectNotion(token: string, parent: string): Promise<Integrations> {
+  if (!USE_MOCKS) return http.connectNotion(token, parent);
+  return fail('NOT_AVAILABLE', 'Connecting Notion needs the backend (set VITE_API_URL).');
+}
+
+export async function disconnectNotion(): Promise<void> {
+  if (!USE_MOCKS) return http.disconnectNotion();
+}
+
+export async function sendToNotion(id: string) {
+  if (!USE_MOCKS) return http.sendToNotion(id);
+  return fail('NOT_AVAILABLE', 'Sending to Notion needs the backend (set VITE_API_URL).');
 }
 
 // ---------------------------------------------------------------------------

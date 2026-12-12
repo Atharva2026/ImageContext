@@ -65,6 +65,7 @@ TITLES = {
     "summary": "Summary",
     "elements": "Key elements",
     "text": "Extracted text",
+    "tables": "Tables",
     "payload": "Structure",
     "payload.explanation": "Explanation",
     "palette": "Colours",
@@ -77,6 +78,7 @@ REGEN_PATH = {
     "summary": "summary",
     "elements": "payload",
     "text": "text",
+    "tables": "tables",
     "payload": "payload",
     "payload.explanation": "payload.explanation",
     "uncertain": "uncertain",
@@ -85,7 +87,7 @@ REGEN_PATH = {
 
 
 def block_paths(doc: ContextDoc) -> list[str]:
-    paths = ["summary", "elements", "text", "payload"]
+    paths = ["summary", "elements", "text"] + (["tables"] if doc.tables else []) + ["payload"]
     if doc.payload.mode in ("diagram", "chart"):
         paths.append("payload.explanation")
     return paths + ["palette", "uncertain", "tags", "notes"]
@@ -101,6 +103,8 @@ def render_block(doc: ContextDoc, path: str) -> str:
             out = _blocks.elements(elements(doc))
         case "text":
             out = _blocks.text(doc, low)
+        case "tables":
+            out = _blocks.tables(doc)
         case "payload":
             out = _blocks.payload(doc, names)
         case "payload.explanation":

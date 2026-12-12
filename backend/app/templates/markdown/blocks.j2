@@ -49,15 +49,6 @@
 {%- for eq in p.equations %}
 $$ {{ eq.latex }} $$ ({{ eq.id }})
 {% endfor %}
-{%- for t in p.tables %}
-{% if t.caption %}**{{ t.caption }}** ({{ t.id }})
-{% endif %}
-{%- if t.rows %}
-| {{ t.rows[0] | map("cell") | join(" | ") }} |
-|{% for _ in t.rows[0] %}---|{% endfor %}
-{% for row in t.rows[1:] %}| {{ row | map("cell") | join(" | ") }} |
-{% endfor %}{% endif %}
-{%- endfor %}
 {%- elif p.mode == "chart" -%}
 **Chart:** {{ p.chart_type }}{% if p.title %} — {{ p.title }}{% endif %}
 **X axis:** {{ p.x_axis.label or "—" }}{% if p.x_axis.unit %} ({{ p.x_axis.unit }}){% endif %} · **Y axis:** {{ p.y_axis.label or "—" }}{% if p.y_axis.unit %} ({{ p.y_axis.unit }}){% endif %}
@@ -73,6 +64,22 @@ $$ {{ eq.latex }} $$ ({{ eq.id }})
 {% for o in p.objects %}- {{ o.label }} ({{ o.id }})
 {% endfor %}
 {%- endif -%}
+{%- endmacro %}
+
+{% macro tables(doc) -%}
+{%- for t in doc.tables %}
+**{{ t.caption or "Table " ~ loop.index }}** ({{ t.id }}{% if t.confidence < 0.6 and not t.verified %}, ⚠ low confidence{% endif %})
+
+{% if t.rows -%}
+{%- set head = t.rows[0] if t.has_header else [""] * (t.rows[0] | length) -%}
+{%- set body = t.rows[1:] if t.has_header else t.rows -%}
+| {{ head | map("cell") | join(" | ") }} |
+|{% for _ in head %}---|{% endfor %}
+{% for row in body %}| {{ row | map("cell") | join(" | ") }} |
+{% endfor %}
+{%- else %}_Empty table._
+{% endif %}
+{%- else %}_No tables found._{% endfor -%}
 {%- endmacro %}
 
 {% macro explanation(doc) %}{{ doc.payload.explanation }}{% endmacro %}

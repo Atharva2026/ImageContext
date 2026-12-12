@@ -15,6 +15,16 @@ class Settings(BaseSettings):
     env: Literal["dev", "test", "prod"] = "dev"
     database_url: str = "postgresql+asyncpg://postgres@localhost:54329/imagecontext"
     public_base_url: str = "http://localhost:8000"
+    public_app_url: str = "http://localhost:5173"  # the frontend, for share links
+    # Analyse a web page from its URL (needs the `web` extra and a Chromium from `playwright install`).
+    url_capture_enabled: bool = False
+    # Comma-separated user ids who can open /admin. Empty = nobody.
+    admin_user_ids: str = ""
+    evals_reports_dir: str = "../evals/reports"  # relative to backend/
+    url_capture_timeout_s: int = 20
+    url_capture_browser: str | None = (
+        None  # None = Playwright's Chromium; "chrome" = the installed Google Chrome
+    )
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://localhost:5174",
@@ -38,7 +48,7 @@ class Settings(BaseSettings):
     fake_recordings_dir: str = "tests/fixtures/recorded"
 
     # Prompts are versioned files under app/prompts/<mode>/<version>.md
-    prompt_version: str = "v3"
+    prompt_version: str = "v4"
     router_prompt_version: str = "v1"
 
     # Pipeline limits (blueprint §5)

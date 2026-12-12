@@ -8,7 +8,8 @@ import { DotSkeleton } from '@/components/States';
 /** Shows the sign-in screen until there is a session. Does nothing when sign-in isn't configured. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const { ready, session } = useAuth();
-  if (!authEnabled) return <>{children}</>;
+  // Share links open without an account.
+  if (!authEnabled || window.location.pathname.startsWith('/s/')) return <>{children}</>;
   if (!ready) return <DotSkeleton className="m-8 h-40" />;
   return session ? <>{children}</> : <SignInPage />;
 }

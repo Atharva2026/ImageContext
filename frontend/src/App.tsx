@@ -7,17 +7,25 @@ import { LibraryPage } from '@/features/library/LibraryPage';
 import { ProjectDetailPage, ProjectsPage } from '@/features/projects/ProjectsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { BatchPage } from '@/features/batches/BatchPage';
+import { ComparePage } from '@/features/compare/ComparePage';
+import { SharedPage } from '@/features/share/SharedPage';
+import { StudyPage } from '@/features/study/StudyPage';
+import { AdminPage } from '@/features/admin/AdminPage';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="s/:token" element={<SharedPage />} />
       <Route element={<AppShell />}>
         <Route index element={<WorkspacePage />} />
         <Route path="analyses/:id" element={<AnalysisPage />} />
         <Route path="batches/:id" element={<BatchPage />} />
+        <Route path="compare" element={<ComparePage />} />
         <Route path="library" element={<LibraryPage />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="projects/:id" element={<ProjectDetailPage />} />
+        <Route path="projects/:id/study" element={<StudyPage />} />
+        <Route path="admin" element={<AdminPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route
           path="*"

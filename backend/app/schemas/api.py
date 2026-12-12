@@ -43,6 +43,16 @@ class RegionAsk(BaseModel):
         _check_box(self.box_2d)
 
 
+class UrlCapture(BaseModel):
+    url: str = Field(min_length=3, max_length=2000)
+    project_id: str | None = None
+
+
+class NotionConnect(BaseModel):
+    token: str = Field(min_length=1, max_length=300)
+    parent: str = Field(min_length=1, max_length=500, description="Parent page link or id")
+
+
 class ElementAdd(BaseModel):
     box_2d: Box
     label: str = Field(min_length=1, max_length=200)

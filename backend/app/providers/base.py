@@ -65,6 +65,12 @@ class VisionProvider(Protocol):
 
     async def complete_text(self, system: str, prompt: str) -> ProviderResult: ...
 
+    async def complete_json(
+        self, system: str, prompt: str, schema: dict, *, task: str, material: dict | None = None
+    ) -> ProviderResult:
+        """Text in, schema-shaped JSON out. `task` and `material` let the offline provider answer without a model."""
+        ...
+
     async def embed(self, texts: list[str], *, query: bool = False) -> list[list[float]]: ...
 
 

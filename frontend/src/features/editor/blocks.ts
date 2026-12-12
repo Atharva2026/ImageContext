@@ -35,6 +35,19 @@ function structureFor(a: AnalysisRecord): string {
   return comps.map((e) => `- ${e.kind}: ${e.label} (${e.id})`).join('\n');
 }
 
+function tableMarkdown(t: NonNullable<AnalysisRecord['tables']>[number], i: number): string {
+  const cell = (c: string) => c.replace(/\|/g, '\\|');
+  const head = t.hasHeader ? t.rows[0] : (t.rows[0] ?? []).map(() => '');
+  const body = t.hasHeader ? t.rows.slice(1) : t.rows;
+  return [
+    `**${t.caption ?? `Table ${i + 1}`}** (${t.id})`,
+    '',
+    `| ${head.map(cell).join(' | ')} |`,
+    `|${head.map(() => '---|').join('')}`,
+    ...body.map((r) => `| ${r.map(cell).join(' | ')} |`),
+  ].join('\n');
+}
+
 export function renderBlocks(a: AnalysisRecord): Block[] {
   if (a.blocks) return a.blocks; // rendered by the backend's templates
   const raw: Omit<Block, 'content' | 'edited'>[] = [
@@ -56,6 +69,7 @@ export function renderBlocks(a: AnalysisRecord): Block[] {
           .map((e) => `- ${!e.verified && isLowConfidence(e) ? '⚠ ' : ''}“${e.label}” (${e.id})`)
           .join('\n') || '_No text found._',
     },
+    ...(a.tables?.length ? [{ path: 'tables', title: 'Tables', generated: a.tables.map(tableMarkdown).join('\n\n') }] : []),
     { path: 'payload', title: 'Structure', generated: structureFor(a) },
     { path: 'palette', title: 'Colours', generated: a.palette.map((p) => `- ${p.hex} · ${formatShare(p.share)}`).join('\n') },
     {

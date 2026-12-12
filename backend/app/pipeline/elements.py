@@ -69,14 +69,15 @@ def elements(doc: ContextDoc) -> list[dict]:
             add(eq, "equation", eq.latex, "text", "payload.equations")
         for f in p.figures:
             add(f, "figure", f.label, "components", "payload.figures")
-        for t in p.tables:
-            add(t, "table", t.caption or f"Table ({len(t.rows)} rows)", "components", "payload.tables")
     elif p.mode == "chart":
         for s in p.series:
             add(s, "series", s.name, "components", "payload.series")
     else:
         for o in p.objects:
             add(o, "object", o.label, "components", "payload.objects")
+
+    for tb in doc.tables:
+        add(tb, "table", tb.caption or f"Table ({len(tb.rows)} rows)", "components", "tables")
 
     for t in doc.text:
         dup = any(
