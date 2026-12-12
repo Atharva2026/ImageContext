@@ -5,6 +5,7 @@ import { sendMagicLink, signInWithPassword, signUp, useAuth } from '@/lib/auth';
 import { Wordmark } from '@/components/Wordmark';
 import { SerifTitle } from '@/components/SerifTitle';
 import { DotSkeleton } from '@/components/States';
+import { SampleResult } from '@/components/SampleResult';
 
 /** Shows the sign-in screen until there is a session. Does nothing when sign-in isn't configured. */
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -71,68 +72,83 @@ export function SignInPage() {
       <header className="px-4 py-3 md:px-8">
         <Wordmark />
       </header>
-      <main id="main" className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center px-4 pb-24">
-        <p className="label-mono">{mode === 'signin' ? 'Sign in' : 'Create account'}</p>
-        <SerifTitle
-          text={mode === 'signin' ? 'Back to the {table}.' : 'Pull up a {chair}.'}
-          className="mt-2 text-[40px] md:text-[48px]"
-        />
-        <form onSubmit={submit} className="mt-8 space-y-3" aria-describedby={error ? 'auth-error' : undefined}>
-          <label className="block">
-            <span className="mb-1 block text-[13px] text-muted">Email</span>
-            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[13px] text-muted">Password</span>
-            <input
-              type="password"
-              required
-              minLength={8}
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={field}
-            />
-          </label>
-          {error && (
-            <p id="auth-error" role="alert" className="text-[13px] text-amber">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p role="status" className="text-[13px] text-lime">
-              {notice}
-            </p>
-          )}
-          <button type="submit" disabled={busy} className="btn-primary w-full">
-            {mode === 'signin' ? 'Sign in' : 'Create account'}
-          </button>
-        </form>
-        {kind === 'supabase' && (
-          <>
-            <div className="my-5 flex items-center gap-3 font-mono text-[11px] text-muted">
-              <span className="h-px flex-1 bg-line-1" /> or <span className="h-px flex-1 bg-line-1" />
-            </div>
-            <button type="button" disabled={busy} onClick={magic} className="btn-ghost w-full">
-              <Mail size={15} aria-hidden /> Email me a sign-in link
+      <main
+        id="main"
+        className="mx-auto grid w-full max-w-[1180px] flex-1 items-center gap-x-16 gap-y-12 px-4 pb-24 pt-6 md:px-8 lg:grid-cols-[380px_minmax(0,1fr)]"
+      >
+        <div className="mx-auto w-full max-w-[420px] lg:mx-0">
+          <p className="label-mono">{mode === 'signin' ? 'Sign in' : 'Create account'}</p>
+          <SerifTitle
+            text={mode === 'signin' ? 'Back to the {table}.' : 'Pull up a {chair}.'}
+            className="mt-2 text-[40px] md:text-[48px]"
+          />
+          <form onSubmit={submit} className="mt-8 space-y-3" aria-describedby={error ? 'auth-error' : undefined}>
+            <label className="block">
+              <span className="mb-1 block text-[13px] text-muted">Email</span>
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[13px] text-muted">Password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={field}
+              />
+            </label>
+            {error && (
+              <p id="auth-error" role="alert" className="text-[13px] text-amber">
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="text-[13px] text-lime">
+                {notice}
+              </p>
+            )}
+            <button type="submit" disabled={busy} className="btn-primary w-full">
+              {mode === 'signin' ? 'Sign in' : 'Create account'}
             </button>
-          </>
-        )}
-        {(signup || mode === 'signup') && (
-        <p className="mt-6 text-center text-[13px] text-muted">
-          {mode === 'signin' ? 'New here?' : 'Have an account?'}{' '}
-          <button
-            type="button"
-            className="text-ink underline decoration-line-3 underline-offset-4 hover:decoration-lime"
-            onClick={() => (setMode(mode === 'signin' ? 'signup' : 'signin'), setError(null), setNotice(null))}
-          >
-            {mode === 'signin' ? 'Create an account' : 'Sign in'}
-          </button>
-        </p>
-        )}
-        {!signup && mode === 'signin' && (
-          <p className="mt-6 text-center text-[13px] text-muted">New accounts are turned off on this server.</p>
-        )}
+          </form>
+          {kind === 'supabase' && (
+            <>
+              <div className="my-5 flex items-center gap-3 font-mono text-[11px] text-muted">
+                <span className="h-px flex-1 bg-line-1" /> or <span className="h-px flex-1 bg-line-1" />
+              </div>
+              <button type="button" disabled={busy} onClick={magic} className="btn-ghost w-full">
+                <Mail size={15} aria-hidden /> Email me a sign-in link
+              </button>
+            </>
+          )}
+          {(signup || mode === 'signup') && (
+          <p className="mt-6 text-center text-[13px] text-muted">
+            {mode === 'signin' ? 'New here?' : 'Have an account?'}{' '}
+            <button
+              type="button"
+              className="text-ink underline decoration-line-3 underline-offset-4 hover:decoration-lime"
+              onClick={() => (setMode(mode === 'signin' ? 'signup' : 'signin'), setError(null), setNotice(null))}
+            >
+              {mode === 'signin' ? 'Create an account' : 'Sign in'}
+            </button>
+          </p>
+          )}
+          {!signup && mode === 'signin' && (
+            <p className="mt-6 text-center text-[13px] text-muted">New accounts are turned off on this server.</p>
+          )}
+        </div>
+        <section aria-labelledby="about-h" className="mx-auto w-full max-w-[600px] lg:mx-0">
+          <h2 id="about-h" className="label-mono">What ImageContext does</h2>
+          <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-ink/90">
+            Drop in a screenshot, chart, diagram or page of handwritten notes. You get structured notes back: every finding is pinned
+            to the spot in the image it came from, tables come out as CSV, and anything unclear is flagged instead of guessed.
+          </p>
+          <div className="mt-5">
+            <SampleResult compact />
+          </div>
+        </section>
       </main>
     </div>
   );

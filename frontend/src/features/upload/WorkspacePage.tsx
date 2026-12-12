@@ -9,7 +9,8 @@ import { useOnline } from '@/lib/online';
 import { TopBar } from '@/components/AppShell';
 import { ToggleChip } from '@/components/Chip';
 import { SerifTitle } from '@/components/SerifTitle';
-import { DotSkeleton, EmptyFrame } from '@/components/States';
+import { DotSkeleton } from '@/components/States';
+import { SampleResult } from '@/components/SampleResult';
 import { ContactSheet } from '@/features/library/ContactSheet';
 import { DropZone, isPdf } from './DropZone';
 
@@ -167,7 +168,18 @@ export function WorkspacePage() {
           ) : items.length ? (
             <ContactSheet items={items.slice(0, 10)} />
           ) : (
-            <EmptyFrame title="Nothing on the table yet.">Your analyses will appear here as a contact sheet. Drop an image above, or try one of the samples.</EmptyFrame>
+            <div>
+              <p className="mb-4 max-w-[62ch] text-[14px] leading-relaxed text-muted">
+                Nothing on the table yet. Here is what a finished analysis looks like. Yours will collect here as a contact sheet.
+              </p>
+              <SampleResult
+                footer={
+                  <button type="button" disabled={quotaReached || !!upload || !online} onClick={() => start.mutate({ sample: 'ui' })} className="btn-primary w-full">
+                    Run this sample yourself
+                  </button>
+                }
+              />
+            </div>
           )}
         </section>
       </main>
