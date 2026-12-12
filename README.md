@@ -23,7 +23,7 @@ What you can do with it:
 - **Flashcards and a quiz.** On a project, "Study" writes flashcards and multiple-choice questions from its analyses. Every card links back to the box on the image it came from; anything the model returns that does not point at a real element is dropped.
 - **Obsidian and Notion.** Export → "Obsidian note" downloads a zip with a Markdown note (frontmatter and tags) and the image beside it. For Notion, connect an internal integration and a parent page in Settings; Export → "Send to Notion" then creates a page with the image, headings, lists and tables. The Notion token is stored encrypted.
 - **Analyse a web page.** Paste a link under the drop zone and the server screenshots the page in a headless browser, then analyses it. It is off by default; see "Web page capture" below.
-- **Admin.** User ids in `ADMIN_USER_IDS` get an Admin page: analyses, failure and cache rates, latency, cost per user and per day, how each prompt version and model performs, the top errors, and the eval history from `evals/reports`. Everyone else gets a 404.
+- **Admin.** Signed-in users whose ids are in `ADMIN_USER_IDS` get an Admin page: analyses, failure and cache rates, latency, cost per user and per day, how each prompt version and model performs, the top errors, and the eval history from `evals/reports`. Everyone else gets a 404, and so do dev mode and API tokens, whatever the list says.
 - **From the browser or the desktop.** The [extension](extension/README.md) analyses the current tab; the [desktop script](desktop/README.md) analyses whatever area of the screen you select, bound to a key through Shortcuts.
 
 ## Run it
@@ -82,7 +82,13 @@ It reads `backend/.env` if it exists. The API is on port 8000; run the frontend 
 
 ## Sign-in
 
-Locally the backend runs with `AUTH_MODE=dev`: every request is one dev user, and no sign-in screen is shown. For real accounts, create a Supabase project, then set:
+Three modes, set with `AUTH_MODE` in `backend/.env`:
+
+- **`local` (default): built-in accounts.** People create an account with an email and password on the sign-in screen. Passwords are hashed with scrypt; sessions are tokens signed with `SIGNING_SECRET` and last 14 days. Five wrong passwords lock an account for 15 minutes. "Sign out everywhere" in Settings ends every session. Set `LOCAL_SIGNUP=false` once everyone who needs an account has one. There is no password reset by email yet.
+- **`supabase`: Supabase Auth**, with magic links and email confirmation. See below.
+- **`dev`: no sign-in.** Every request is one shared dev user. Only for working on the code alone, never on a server other people can reach.
+
+For Supabase, create a project, then set:
 
 - in `frontend/.env`: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The app then shows a sign-in page (email + password, or a magic link).
 - in `backend/.env`: `AUTH_MODE=supabase` and `SUPABASE_URL` (tokens are checked against the project's JWKS), or `SUPABASE_JWT_SECRET` for HS256 projects.
@@ -93,7 +99,7 @@ Locally the backend runs with `AUTH_MODE=dev`: every request is one dev user, an
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-95 tests: unit tests (schema, ingest/EXIF stripping, validation, render, search, retry/breaker, quota errors), plus integration tests against Postgres. The integration tests cover the full pipeline, two-user isolation, repair and partial results, requeue on provider errors and the refund, stale-heartbeat sweep, cache, quota, block editing and versions, exports (including CSV and the Obsidian zip), chat, tokens, cascade delete, signed URLs, Supabase token checks, batches and PDFs, region questions, compare, share links, study sets, the Notion push (against a fake Notion API), web page capture and its address checks, and the admin view.
+106 tests: unit tests (schema, ingest/EXIF stripping, validation, render, search, retry/breaker, quota errors), plus integration tests against Postgres. The integration tests cover the full pipeline, two-user isolation, repair and partial results, requeue on provider errors and the refund, stale-heartbeat sweep, cache, quota, block editing and versions, exports (including CSV and the Obsidian zip), chat, tokens, cascade delete, signed URLs, Supabase token checks, built-in accounts (sign-up, lockout, forged and revoked sessions), batches and PDFs, region questions, compare, share links, study sets, the Notion push (against a fake Notion API), web page capture and its address checks, and the admin view.
 
 ```bash
 cd frontend && npm run typecheck && npm test
@@ -117,8 +123,8 @@ Create the token in Settings → API tokens (or `POST /api/v1/tokens`).
 
 ## Production checklist
 
-- `ENV=prod`, `AUTH_MODE=supabase`, a real `SIGNING_SECRET`. The app refuses to start without the last two. `SIGNING_SECRET` also encrypts saved Notion tokens, so changing it means users connect Notion again.
+- `ENV=prod`, `AUTH_MODE=local` or `supabase`, a real `SIGNING_SECRET`. The app refuses to start without the last two. `SIGNING_SECRET` also encrypts saved Notion tokens, so changing it signs everyone out (built-in accounts) and means users connect Notion again.
 - `PUBLIC_APP_URL` set to the frontend's public address, so share links work.
-- `ADMIN_USER_IDS` set to the people who run the server.
+- `ADMIN_USER_IDS` set to the people who run the server. Find your id with `select id, email from accounts;`.
 - `STORAGE_BACKEND=supabase` with a private bucket; images are only ever served through signed URLs.
 - Postgres with pgvector (Supabase has it). RLS policies are created by the migration when `auth.uid()` exists.

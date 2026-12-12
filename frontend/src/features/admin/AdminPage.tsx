@@ -11,10 +11,23 @@ import { DotSkeleton, EmptyFrame } from '@/components/States';
 const pct = (v: number | null) => (v === null ? '—' : `${(v * 100).toFixed(v < 0.1 && v > 0 ? 1 : 0)}%`);
 const RANGES = [7, 14, 30, 90] as const;
 
-/** Operator view. The API answers 404 for anyone not in ADMIN_USER_IDS, so this page shows "not found" for them. */
+/** Operator view, for signed-in users in ADMIN_USER_IDS. Everyone else sees an ordinary "page not found" (the API answers 404 too). */
 export function AdminPage() {
   const [days, setDays] = useState<number>(14);
-  const q = useQuery({ queryKey: ['admin', days], queryFn: () => api.getAdminOverview(days), retry: false });
+  const usage = useQuery({ queryKey: ['usage'], queryFn: api.getUsage });
+  const isAdmin = usage.data?.isAdmin === true;
+  const q = useQuery({ queryKey: ['admin', days], queryFn: () => api.getAdminOverview(days), retry: false, enabled: isAdmin });
+
+  if (usage.isPending) return <TopBar />;
+  if (!isAdmin)
+    return (
+      <>
+        <TopBar />
+        <main id="main" className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-16 md:px-8">
+          <EmptyFrame title="This page does not exist.">Check the address, or go back to the workspace.</EmptyFrame>
+        </main>
+      </>
+    );
 
   return (
     <>

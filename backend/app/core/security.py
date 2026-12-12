@@ -99,6 +99,12 @@ async def authenticate(authorization: str | None, dev_user: str | None) -> Princ
         if not row:
             raise AppError("UNAUTHORIZED", "This API token is not valid.", 401)
         return Principal(str(row["owner_id"]), "token")
+    if s.auth_mode == "local":
+        if not token:
+            raise AppError("UNAUTHORIZED", "Sign in to continue.", 401)
+        from app.services.accounts import verify_session
+
+        return Principal(await verify_session(token), "jwt")
     if s.auth_mode == "supabase":
         if not token:
             raise AppError("UNAUTHORIZED", "Sign in to continue.", 401)

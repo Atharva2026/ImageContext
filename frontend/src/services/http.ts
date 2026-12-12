@@ -21,12 +21,19 @@ export function setAuthTokenProvider(fn: () => Promise<string | null>) {
   tokenProvider = fn;
 }
 
+let onUnauthorized: () => void = () => {};
+/** Called on any 401, so an expired or revoked session sends the user back to the sign-in screen. */
+export function setUnauthorizedHandler(fn: () => void) {
+  onUnauthorized = fn;
+}
+
 async function headers(extra: Record<string, string> = {}): Promise<Record<string, string>> {
   const token = await tokenProvider();
   return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra };
 }
 
 async function fail(res: Response): Promise<never> {
+  if (res.status === 401) onUnauthorized();
   let error: ApiError = { code: `HTTP_${res.status}`, message: `Request failed (${res.status}).`, retryable: res.status >= 500 };
   try {
     const body = await res.json();
@@ -241,6 +248,13 @@ export const createShare = (id: string) => request<ShareLink>('POST', `/analyses
 export const listShares = (id: string) => request<ShareLink[]>('GET', `/analyses/${id}/shares`);
 export const revokeShare = (shareId: string) => request<void>('DELETE', `/shares/${shareId}`);
 export const getShared = (token: string) => request<SharedAnalysis>('GET', `/public/shares/${encodeURIComponent(token)}`);
+
+export type AuthConfig = { mode: 'local' | 'supabase' | 'dev'; signup: boolean };
+export type LocalSession = { token: string; user: { id: string; email: string } };
+export const getAuthConfig = () => request<AuthConfig>('GET', '/auth/config');
+export const localSignUp = (email: string, password: string) => request<LocalSession>('POST', '/auth/signup', { email, password });
+export const localSignIn = (email: string, password: string) => request<LocalSession>('POST', '/auth/login', { email, password });
+export const localSignOutEverywhere = () => request<void>('POST', '/auth/logout-all');
 
 export const getAdminOverview = (days: number) => request<AdminOverview>('GET', `/admin/overview?days=${days}`);
 export const getIntegrations = () => request<Integrations>('GET', '/integrations');

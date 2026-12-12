@@ -1,6 +1,10 @@
 """Operator view: usage and cost per user, failure rates, how each prompt version and model performs, and
-the eval history. Only for ids in ADMIN_USER_IDS; everyone else gets a 404, so the route does not advertise
-itself."""
+the eval history. Only for ids in ADMIN_USER_IDS who signed in for real; everyone else gets a 404, so the route
+does not advertise itself.
+
+Dev mode never grants admin: there, every visitor is the same dev user (and can claim any id with X-Dev-User),
+so listing that user would make the page public. API tokens never grant admin either: a leaked MCP token
+should not open the operator view."""
 
 from __future__ import annotations
 
@@ -9,18 +13,21 @@ from pathlib import Path
 
 from app.core.config import get_settings
 from app.core.errors import NotFound
+from app.core.security import Principal
 from app.db.session import fetch_all, fetch_one, tx
 
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def is_admin(user_id: str) -> bool:
+def is_admin(user: Principal) -> bool:
+    if user.via != "jwt":
+        return False
     ids = {i.strip() for i in get_settings().admin_user_ids.split(",") if i.strip()}
-    return user_id in ids
+    return user.user_id in ids
 
 
-def require_admin(user_id: str) -> None:
-    if not is_admin(user_id):
+def require_admin(user: Principal) -> None:
+    if not is_admin(user):
         raise NotFound("Page")
 
 
@@ -32,8 +39,8 @@ def _rate(n, d) -> float | None:
     return round(n / d, 4) if d else None
 
 
-async def overview(user_id: str, days: int) -> dict:
-    require_admin(user_id)
+async def overview(user: Principal, days: int) -> dict:
+    require_admin(user)
     p = {"d": days}
     since = "now() - make_interval(days => :d)"
     async with tx() as conn:

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Activity, FolderOpen, Library, ScanLine, Search, Settings } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { Activity, FolderOpen, Library, LogOut, ScanLine, Search, Settings } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { signOut, useAuth } from '@/lib/auth';
 import * as api from '@/services/api';
 import { usePalette } from '@/features/search/palette';
 import { modKeyLabel } from '@/lib/keyboard';
@@ -67,6 +68,25 @@ export function NavLinks() {
   );
 }
 
+/** Signed-in email and a sign-out button. Hidden when the server has no sign-in (dev mode, mocks). */
+function AccountButton() {
+  const { kind, session } = useAuth();
+  const qc = useQueryClient();
+  if (!kind || !session) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => signOut().then(() => qc.clear())}
+      title={session.user.email ? `Signed in as ${session.user.email}` : undefined}
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-line-2 px-3 text-[13px] text-muted transition-colors duration-150 hover:border-line-3 hover:text-ink"
+    >
+      <span className="max-w-[160px] truncate max-md:hidden">{session.user.email}</span>
+      <LogOut size={15} aria-hidden />
+      <span className="sr-only">Sign out</span>
+    </button>
+  );
+}
+
 /** Top bar used by every page. Pages can replace the middle with their own content. */
 export function TopBar({ children }: { children?: ReactNode }) {
   return (
@@ -79,6 +99,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
             <NavLinks />
             <div className="flex-1" />
             <SearchPill />
+            <AccountButton />
           </>
         )}
       </div>

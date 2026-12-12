@@ -64,8 +64,10 @@ class Settings(BaseSettings):
     verify_cap: int = 5
     near_duplicate_distance: int = 6
 
-    # Auth: "dev" trusts a fixed local user (or X-Dev-User); "supabase" verifies Supabase JWTs.
-    auth_mode: Literal["dev", "supabase"] = "dev"
+    # Auth: "local" = built-in email/password accounts (the default); "supabase" verifies Supabase JWTs;
+    # "dev" skips sign-in and trusts a fixed local user (or X-Dev-User). Never use "dev" on a shared server.
+    auth_mode: Literal["local", "supabase", "dev"] = "local"
+    local_signup: bool = True  # false = only existing accounts can sign in
     dev_user_id: str = "00000000-0000-4000-8000-000000000001"
     supabase_url: str | None = None
     supabase_jwt_secret: str | None = None  # legacy HS256 secret; otherwise JWKS is used

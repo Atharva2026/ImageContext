@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, ExternalLink, KeyRound, LogOut, Plus } from 'lucide-react';
-import { authEnabled, signOut, useAuth } from '@/lib/auth';
+import { signOut, signOutEverywhere, useAuth } from '@/lib/auth';
 import * as api from '@/services/api';
 import { copyText } from '@/lib/download';
 import { formatInt, formatUsd, relativeTime } from '@/lib/format';
@@ -20,7 +20,7 @@ export function SettingsPage() {
           <p className="label-mono">Settings</p>
           <SerifTitle text="Usage and {access}." className="mt-2 text-[38px] md:text-[50px]" />
         </div>
-        {authEnabled && <AccountSection />}
+        <AccountSection />
         <UsageSection />
         <TokensSection />
         {!api.USE_MOCKS && <NotionSection />}
@@ -33,14 +33,20 @@ export function SettingsPage() {
 const MCP_API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000';
 
 function AccountSection() {
-  const { session } = useAuth();
+  const { session, kind } = useAuth();
   const qc = useQueryClient();
+  if (!kind || !session) return null;
   return (
     <section aria-labelledby="account-h" className="card flex flex-wrap items-center gap-4 p-5">
       <div className="min-w-0 flex-1">
         <h2 id="account-h" className="label-mono">Signed in as</h2>
         <p className="mt-1 truncate text-[15px] text-ink">{session?.user.email}</p>
       </div>
+      {kind === 'local' && (
+        <button type="button" className="btn-quiet" onClick={() => signOutEverywhere().then(() => qc.clear())}>
+          Sign out everywhere
+        </button>
+      )}
       <button type="button" className="btn-ghost" onClick={() => signOut().then(() => qc.clear())}>
         <LogOut size={15} aria-hidden /> Sign out
       </button>

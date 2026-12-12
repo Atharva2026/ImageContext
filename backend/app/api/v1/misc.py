@@ -100,7 +100,7 @@ async def get_study_set(project_id: str, user: Principal = Depends(current_user)
 @router.get("/admin/overview", tags=["admin"])
 async def admin_overview(days: int = Query(14, ge=1, le=90), user: Principal = Depends(current_user)):
     """Usage, cost, failure rates, prompt-version performance and eval history. Admins only (404 otherwise)."""
-    return await admin.overview(user.user_id, days)
+    return await admin.overview(user, days)
 
 
 @router.get("/integrations", tags=["integrations"])
@@ -201,7 +201,7 @@ async def project_chat(project_id: str, body: ChatIn, user: Principal = Depends(
 # ── usage, stats, tokens, account ──
 @router.get("/usage", tags=["account"])
 async def get_usage(user: Principal = Depends(current_user)):
-    return {**await usage.today(user.user_id), "isAdmin": admin.is_admin(user.user_id)}
+    return {**await usage.today(user.user_id), "isAdmin": admin.is_admin(user)}
 
 
 @router.get("/stats", tags=["account"])

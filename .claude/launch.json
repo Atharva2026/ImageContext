@@ -21,8 +21,7 @@
       ],
       "port": 8000,
       "env": {
-        "PUBLIC_APP_URL": "http://localhost:5174",
-        "ADMIN_USER_IDS": "00000000-0000-4000-8000-000000000001"
+        "PUBLIC_APP_URL": "http://localhost:5174"
       }
     },
     {
@@ -36,8 +35,7 @@
         "VISION_PROVIDER": "fake",
         "PUBLIC_APP_URL": "http://localhost:5174",
         "URL_CAPTURE_ENABLED": "true",
-        "URL_CAPTURE_BROWSER": "chrome",
-        "ADMIN_USER_IDS": "00000000-0000-4000-8000-000000000001"
+        "URL_CAPTURE_BROWSER": "chrome"
       },
       "port": 8000
     },

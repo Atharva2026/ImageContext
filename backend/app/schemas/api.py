@@ -43,6 +43,11 @@ class RegionAsk(BaseModel):
         _check_box(self.box_2d)
 
 
+class Credentials(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+
+
 class UrlCapture(BaseModel):
     url: str = Field(min_length=3, max_length=2000)
     project_id: str | None = None

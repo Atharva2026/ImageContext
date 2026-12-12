@@ -1,16 +1,26 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
-import { authEnabled, sendMagicLink, signInWithPassword, signUp, useAuth } from '@/lib/auth';
+import { sendMagicLink, signInWithPassword, signUp, useAuth } from '@/lib/auth';
 import { Wordmark } from '@/components/Wordmark';
 import { SerifTitle } from '@/components/SerifTitle';
 import { DotSkeleton } from '@/components/States';
 
 /** Shows the sign-in screen until there is a session. Does nothing when sign-in isn't configured. */
 export function AuthGate({ children }: { children: ReactNode }) {
-  const { ready, session } = useAuth();
+  const { ready, kind, session } = useAuth();
+  const qc = useQueryClient();
+  // A different person signing in must never see the previous person's cached data.
+  const who = useRef<string | null | undefined>(undefined);
+  const email = session?.user.email ?? null;
+  useEffect(() => {
+    if (who.current !== undefined && who.current !== email) qc.clear();
+    who.current = email;
+  }, [email, qc]);
   // Share links open without an account.
-  if (!authEnabled || window.location.pathname.startsWith('/s/')) return <>{children}</>;
+  if (window.location.pathname.startsWith('/s/')) return <>{children}</>;
   if (!ready) return <DotSkeleton className="m-8 h-40" />;
+  if (!kind) return <>{children}</>;
   return session ? <>{children}</> : <SignInPage />;
 }
 
@@ -20,6 +30,7 @@ const field =
   'min-h-[44px] w-full rounded-ctl border border-line-2 bg-panel px-3 text-[14px] text-ink placeholder:text-muted focus:border-lime focus:outline-none';
 
 export function SignInPage() {
+  const { kind, signup } = useAuth();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,12 +108,17 @@ export function SignInPage() {
             {mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
         </form>
-        <div className="my-5 flex items-center gap-3 font-mono text-[11px] text-muted">
-          <span className="h-px flex-1 bg-line-1" /> or <span className="h-px flex-1 bg-line-1" />
-        </div>
-        <button type="button" disabled={busy} onClick={magic} className="btn-ghost w-full">
-          <Mail size={15} aria-hidden /> Email me a sign-in link
-        </button>
+        {kind === 'supabase' && (
+          <>
+            <div className="my-5 flex items-center gap-3 font-mono text-[11px] text-muted">
+              <span className="h-px flex-1 bg-line-1" /> or <span className="h-px flex-1 bg-line-1" />
+            </div>
+            <button type="button" disabled={busy} onClick={magic} className="btn-ghost w-full">
+              <Mail size={15} aria-hidden /> Email me a sign-in link
+            </button>
+          </>
+        )}
+        {(signup || mode === 'signup') && (
         <p className="mt-6 text-center text-[13px] text-muted">
           {mode === 'signin' ? 'New here?' : 'Have an account?'}{' '}
           <button
@@ -113,6 +129,10 @@ export function SignInPage() {
             {mode === 'signin' ? 'Create an account' : 'Sign in'}
           </button>
         </p>
+        )}
+        {!signup && mode === 'signin' && (
+          <p className="mt-6 text-center text-[13px] text-muted">New accounts are turned off on this server.</p>
+        )}
       </main>
     </div>
   );
