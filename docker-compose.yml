@@ -1,0 +1,65 @@
+# Local stack: Postgres 17 + pgvector, a one-shot migration, the API and a separate worker.
+#
+#   docker compose up -d db            # just the database, for running the API from source
+#   docker compose up --build          # everything; API on http://localhost:8000
+#
+# Settings come from backend/.env (GEMINI_API_KEY etc.); the values below override the ones that
+# must point inside the compose network.
+x-backend: &backend
+  build: ./backend
+  env_file:
+    - path: ./backend/.env
+      required: false
+  environment:
+    DATABASE_URL: postgresql+asyncpg://postgres@db:5432/imagecontext
+    PUBLIC_BASE_URL: http://localhost:8000
+  volumes:
+    - storage:/data/storage
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: imagecontext
+    ports:
+      - "54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/scripts/create-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres@db:5432/imagecontext
+      PUBLIC_BASE_URL: http://localhost:8000
+      WORKER_ENABLED: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  storage:

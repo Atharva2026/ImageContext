@@ -1,0 +1,273 @@
+{
+  "name": "revenue-chart",
+  "sha256": "64919de1c05698224ee3f590a040f47b3ec82d8e3aaa90ff849e273f50ace89f",
+  "phash": "7174018155153501",
+  "route": {
+    "type": "chart",
+    "confidence": 0.97,
+    "secondary_type": null
+  },
+  "extract": {
+    "chart": {
+      "image_type": "bar chart",
+      "title": "Revenue, {by quarter}",
+      "summary": "A vertical bar chart of 2026 revenue by quarter in USD millions. Revenue rises every quarter, from 4.4 in Q1 to 11.0 in Q4; the Q4 bar is highlighted and footnoted as including a one-off licence deal.",
+      "text": [
+        {
+          "id": "el_1",
+          "box_2d": [
+            71,
+            75,
+            120,
+            392
+          ],
+          "confidence": 0.98,
+          "text": "Revenue by quarter, 2026",
+          "role": "heading"
+        },
+        {
+          "id": "el_2",
+          "box_2d": [
+            135,
+            75,
+            160,
+            158
+          ],
+          "confidence": 0.94,
+          "text": "USD, millions",
+          "role": "caption"
+        },
+        {
+          "id": "el_8",
+          "box_2d": [
+            288,
+            98,
+            313,
+            113
+          ],
+          "confidence": 0.93,
+          "text": "11",
+          "role": "label"
+        },
+        {
+          "id": "el_9",
+          "box_2d": [
+            438,
+            105,
+            463,
+            113
+          ],
+          "confidence": 0.93,
+          "text": "8",
+          "role": "label"
+        },
+        {
+          "id": "el_10",
+          "box_2d": [
+            588,
+            105,
+            613,
+            113
+          ],
+          "confidence": 0.93,
+          "text": "5",
+          "role": "label"
+        },
+        {
+          "id": "el_11",
+          "box_2d": [
+            738,
+            105,
+            763,
+            113
+          ],
+          "confidence": 0.93,
+          "text": "2",
+          "role": "label"
+        },
+        {
+          "id": "el_12",
+          "box_2d": [
+            838,
+            105,
+            863,
+            113
+          ],
+          "confidence": 0.93,
+          "text": "0",
+          "role": "label"
+        },
+        {
+          "id": "el_13",
+          "box_2d": [
+            593,
+            227,
+            621,
+            248
+          ],
+          "confidence": 0.95,
+          "text": "4.4",
+          "role": "label"
+        },
+        {
+          "id": "el_14",
+          "box_2d": [
+            483,
+            415,
+            510,
+            435
+          ],
+          "confidence": 0.95,
+          "text": "6.6",
+          "role": "label"
+        },
+        {
+          "id": "el_15",
+          "box_2d": [
+            433,
+            602,
+            461,
+            623
+          ],
+          "confidence": 0.95,
+          "text": "7.6",
+          "role": "label"
+        },
+        {
+          "id": "el_16",
+          "box_2d": [
+            263,
+            786,
+            291,
+            814
+          ],
+          "confidence": 0.95,
+          "text": "11.0",
+          "role": "label"
+        },
+        {
+          "id": "el_17",
+          "box_2d": [
+            873,
+            227,
+            901,
+            248
+          ],
+          "confidence": 0.96,
+          "text": "Q1",
+          "role": "label"
+        },
+        {
+          "id": "el_18",
+          "box_2d": [
+            873,
+            415,
+            901,
+            435
+          ],
+          "confidence": 0.96,
+          "text": "Q2",
+          "role": "label"
+        },
+        {
+          "id": "el_19",
+          "box_2d": [
+            873,
+            602,
+            901,
+            623
+          ],
+          "confidence": 0.96,
+          "text": "Q3",
+          "role": "label"
+        },
+        {
+          "id": "el_20",
+          "box_2d": [
+            873,
+            790,
+            901,
+            810
+          ],
+          "confidence": 0.96,
+          "text": "Q4",
+          "role": "label"
+        },
+        {
+          "id": "el_7",
+          "box_2d": [
+            942,
+            756,
+            965,
+            942
+          ],
+          "confidence": 0.58,
+          "text": "* Q4 includes one-off licence deal",
+          "role": "caption"
+        }
+      ],
+      "tags": [
+        "chart",
+        "revenue",
+        "quarterly",
+        "bar chart"
+      ],
+      "uncertain": [],
+      "payload": {
+        "mode": "chart",
+        "chart_type": "column",
+        "title": "Revenue by quarter, 2026",
+        "x_axis": {
+          "label": "Quarter",
+          "unit": null
+        },
+        "y_axis": {
+          "label": "Revenue",
+          "unit": "USD millions"
+        },
+        "series": [
+          {
+            "id": "el_3",
+            "box_2d": [
+              300,
+              181,
+              850,
+              856
+            ],
+            "confidence": 0.95,
+            "name": "Revenue 2026",
+            "points": [
+              {
+                "x": "Q1",
+                "y": 4.4
+              },
+              {
+                "x": "Q2",
+                "y": 6.6
+              },
+              {
+                "x": "Q3",
+                "y": 7.6
+              },
+              {
+                "x": "Q4",
+                "y": 11.0
+              }
+            ]
+          }
+        ],
+        "trends": [
+          "Revenue grows every quarter.",
+          "Q4 is 2.5× Q1, partly from a one-off licence deal (footnote)."
+        ],
+        "explanation": "Quarterly revenue more than doubles across 2026. The footnote warns that Q4 includes a one-off deal, so the Q3 → Q4 jump overstates the underlying trend."
+      }
+    }
+  },
+  "read_region": {
+    "el_7": {
+      "text": "* Q4 includes one-off licence deal",
+      "confidence": 0.92
+    }
+  }
+}

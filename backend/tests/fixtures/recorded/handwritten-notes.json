@@ -1,0 +1,165 @@
+{
+  "name": "handwritten-notes",
+  "sha256": "2ee6a923cafc30fb145af445a71be4533e5dae3f07650b47fce70d7580c04345",
+  "phash": "067b4b2b4b583838",
+  "route": {
+    "type": "document",
+    "confidence": 0.89,
+    "secondary_type": "diagram"
+  },
+  "extract": {
+    "document": {
+      "image_type": "handwritten lecture notes",
+      "title": "Notes on the {handshake}",
+      "summary": "Lecture notes on the TCP three-way handshake: a client–server sequence sketch with SYN, SYN-ACK and ACK arrows, the sequence-number rule, and a smudged note about round-trip time.",
+      "text": [
+        {
+          "id": "el_1",
+          "box_2d": [
+            54,
+            120,
+            108,
+            676
+          ],
+          "confidence": 0.96,
+          "text": "TCP 3-way handshake",
+          "role": "heading"
+        },
+        {
+          "id": "el_8",
+          "box_2d": [
+            197,
+            158,
+            230,
+            242
+          ],
+          "confidence": 0.92,
+          "text": "client",
+          "role": "label"
+        },
+        {
+          "id": "el_9",
+          "box_2d": [
+            197,
+            718,
+            230,
+            803
+          ],
+          "confidence": 0.92,
+          "text": "server",
+          "role": "label"
+        },
+        {
+          "id": "el_3",
+          "box_2d": [
+            281,
+            377,
+            328,
+            508
+          ],
+          "confidence": 0.93,
+          "text": "SYN →",
+          "role": "label"
+        },
+        {
+          "id": "el_4",
+          "box_2d": [
+            373,
+            396,
+            430,
+            614
+          ],
+          "confidence": 0.91,
+          "text": "← SYN-ACK",
+          "role": "label"
+        },
+        {
+          "id": "el_5",
+          "box_2d": [
+            500,
+            396,
+            547,
+            524
+          ],
+          "confidence": 0.92,
+          "text": "ACK →",
+          "role": "label"
+        },
+        {
+          "id": "el_10",
+          "box_2d": [
+            771,
+            119,
+            808,
+            422
+          ],
+          "confidence": 0.88,
+          "text": "then data flows ⇄",
+          "role": "body"
+        },
+        {
+          "id": "el_7",
+          "box_2d": [
+            869,
+            130,
+            905,
+            314
+          ],
+          "confidence": 0.37,
+          "text": "RTT ≈ 1.5?",
+          "role": "body"
+        }
+      ],
+      "tags": [
+        "TCP",
+        "networking",
+        "lecture notes",
+        "handwriting"
+      ],
+      "uncertain": [
+        {
+          "ref_id": "el_7",
+          "note": "Coffee stain over the line; the question mark may be a smudge."
+        }
+      ],
+      "payload": {
+        "mode": "document",
+        "handwritten": true,
+        "language": "en",
+        "equations": [
+          {
+            "id": "el_6",
+            "box_2d": [
+              670,
+              120,
+              708,
+              523
+            ],
+            "confidence": 0.86,
+            "latex": "seq = x + 1,\\quad ack = y + 1"
+          }
+        ],
+        "tables": [],
+        "figures": [
+          {
+            "id": "el_2",
+            "box_2d": [
+              192,
+              180,
+              615,
+              780
+            ],
+            "confidence": 0.9,
+            "label": "Client–server sequence sketch"
+          }
+        ]
+      }
+    }
+  },
+  "read_region": {
+    "el_7": {
+      "text": "RTT ≈ 1.5",
+      "confidence": 0.7
+    }
+  }
+}

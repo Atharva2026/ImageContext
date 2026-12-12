@@ -1,0 +1,191 @@
+{
+  "name": "login-screen",
+  "sha256": "3b46ae207fd9ab3343bff3956832f8f8e76228472e8ae14eb28a3dd46f685b75",
+  "phash": "252ececcce2a6e25",
+  "route": {
+    "type": "ui",
+    "confidence": 0.96,
+    "secondary_type": null
+  },
+  "extract": {
+    "ui": {
+      "image_type": "sign-in page screenshot",
+      "title": "A sign-in screen, {split}",
+      "summary": "A split-screen sign-in page: an illustrated panel on the left and a white form card on the right with email and password fields, a primary “Sign in” button and a “Forgot password?” link.",
+      "text": [
+        {
+          "id": "el_7",
+          "box_2d": [
+            87,
+            50,
+            129,
+            137
+          ],
+          "confidence": 0.96,
+          "text": "Wayfare",
+          "role": "heading"
+        },
+        {
+          "id": "el_2",
+          "box_2d": [
+            253,
+            600,
+            299,
+            773
+          ],
+          "confidence": 0.98,
+          "text": "Welcome back",
+          "role": "heading"
+        },
+        {
+          "id": "el_8",
+          "box_2d": [
+            317,
+            600,
+            340,
+            755
+          ],
+          "confidence": 0.95,
+          "text": "Sign in to plan your next trip",
+          "role": "body"
+        },
+        {
+          "id": "el_9",
+          "box_2d": [
+            395,
+            600,
+            414,
+            627
+          ],
+          "confidence": 0.95,
+          "text": "Email",
+          "role": "label"
+        },
+        {
+          "id": "el_10",
+          "box_2d": [
+            515,
+            600,
+            534,
+            647
+          ],
+          "confidence": 0.95,
+          "text": "Password",
+          "role": "label"
+        },
+        {
+          "id": "el_11",
+          "box_2d": [
+            672,
+            706,
+            696,
+            750
+          ],
+          "confidence": 0.97,
+          "text": "Sign in",
+          "role": "button"
+        },
+        {
+          "id": "el_12",
+          "box_2d": [
+            745,
+            675,
+            764,
+            760
+          ],
+          "confidence": 0.92,
+          "text": "Forgot password?",
+          "role": "other"
+        }
+      ],
+      "tags": [
+        "auth",
+        "sign in",
+        "form",
+        "split layout"
+      ],
+      "uncertain": [],
+      "payload": {
+        "mode": "ui",
+        "layout_type": "two-column split",
+        "regions": [],
+        "components": [
+          {
+            "id": "el_1",
+            "box_2d": [
+              0,
+              0,
+              1000,
+              475
+            ],
+            "confidence": 0.93,
+            "kind": "image",
+            "label": "Hero illustration",
+            "parent_id": null
+          },
+          {
+            "id": "el_3",
+            "box_2d": [
+              425,
+              600,
+              485,
+              875
+            ],
+            "confidence": 0.96,
+            "kind": "input",
+            "label": "Email",
+            "parent_id": null
+          },
+          {
+            "id": "el_4",
+            "box_2d": [
+              545,
+              600,
+              605,
+              875
+            ],
+            "confidence": 0.96,
+            "kind": "input",
+            "label": "Password",
+            "parent_id": null
+          },
+          {
+            "id": "el_5",
+            "box_2d": [
+              650,
+              600,
+              714,
+              875
+            ],
+            "confidence": 0.97,
+            "kind": "button",
+            "label": "Sign in",
+            "parent_id": null
+          },
+          {
+            "id": "el_6",
+            "box_2d": [
+              743,
+              675,
+              770,
+              770
+            ],
+            "confidence": 0.9,
+            "kind": "text",
+            "label": "Forgot password?",
+            "parent_id": null
+          }
+        ],
+        "typography_hints": [
+          "large bold sans-serif heading",
+          "small grey field labels"
+        ],
+        "interactions": [
+          "Sign in → submits the form",
+          "Forgot password? → opens reset flow"
+        ]
+      }
+    }
+  },
+  "read_region": {}
+}

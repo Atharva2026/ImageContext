@@ -1,0 +1,39 @@
+{
+  "type": "ui",
+  "must_find": [
+    "Book flight",
+    "Search destinations",
+    "Good morning, Mira"
+  ],
+  "text": [
+    "Wayfare",
+    "Overview",
+    "Trips",
+    "Bookings",
+    "Saved",
+    "Messages",
+    "Settings",
+    "Search destinations",
+    "USD",
+    "Good morning, Mira",
+    "3 trips planned for 2027",
+    "Mar 14 – Mar 22 · 2 travellers",
+    "CONFIRMED",
+    "$1,284",
+    "Price trend",
+    "Last 30 days",
+    "Book flight",
+    "Manage trip",
+    "Recent bookings",
+    "Lisbon → Porto",
+    "Train · Feb 02",
+    "$64",
+    "Hotel Avenida",
+    "3 nights · Feb 02",
+    "$412",
+    "SFO → DPS",
+    "Flight · Mar 14",
+    "$808"
+  ],
+  "text_kind": "printed"
+}

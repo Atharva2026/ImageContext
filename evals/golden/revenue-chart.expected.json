@@ -1,0 +1,26 @@
+{
+  "type": "chart",
+  "must_find": [
+    "Revenue by quarter, 2026"
+  ],
+  "chart_values": {
+    "Q1": 4.4,
+    "Q2": 6.6,
+    "Q3": 7.6,
+    "Q4": 11.0
+  },
+  "text": [
+    "Revenue by quarter, 2026",
+    "USD, millions",
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "4.4",
+    "6.6",
+    "7.6",
+    "11.0",
+    "Q4 includes one-off licence deal"
+  ],
+  "text_kind": "printed"
+}

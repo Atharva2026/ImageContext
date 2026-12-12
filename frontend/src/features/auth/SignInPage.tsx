@@ -1,0 +1,118 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Mail } from 'lucide-react';
+import { authEnabled, sendMagicLink, signInWithPassword, signUp, useAuth } from '@/lib/auth';
+import { Wordmark } from '@/components/Wordmark';
+import { SerifTitle } from '@/components/SerifTitle';
+import { DotSkeleton } from '@/components/States';
+
+/** Shows the sign-in screen until there is a session. Does nothing when sign-in isn't configured. */
+export function AuthGate({ children }: { children: ReactNode }) {
+  const { ready, session } = useAuth();
+  if (!authEnabled) return <>{children}</>;
+  if (!ready) return <DotSkeleton className="m-8 h-40" />;
+  return session ? <>{children}</> : <SignInPage />;
+}
+
+type Mode = 'signin' | 'signup';
+
+const field =
+  'min-h-[44px] w-full rounded-ctl border border-line-2 bg-panel px-3 text-[14px] text-ink placeholder:text-muted focus:border-lime focus:outline-none';
+
+export function SignInPage() {
+  const [mode, setMode] = useState<Mode>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    run(async () => {
+      if (mode === 'signin') await signInWithPassword(email, password);
+      else if (await signUp(email, password)) setNotice(`Check ${email} for a link to confirm your account.`);
+    });
+  };
+
+  const magic = () =>
+    run(async () => {
+      if (!email) throw new Error('Enter your email first.');
+      await sendMagicLink(email);
+      setNotice(`We sent a sign-in link to ${email}.`);
+    });
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="px-4 py-3 md:px-8">
+        <Wordmark />
+      </header>
+      <main id="main" className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center px-4 pb-24">
+        <p className="label-mono">{mode === 'signin' ? 'Sign in' : 'Create account'}</p>
+        <SerifTitle
+          text={mode === 'signin' ? 'Back to the {table}.' : 'Pull up a {chair}.'}
+          className="mt-2 text-[40px] md:text-[48px]"
+        />
+        <form onSubmit={submit} className="mt-8 space-y-3" aria-describedby={error ? 'auth-error' : undefined}>
+          <label className="block">
+            <span className="mb-1 block text-[13px] text-muted">Email</span>
+            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[13px] text-muted">Password</span>
+            <input
+              type="password"
+              required
+              minLength={8}
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={field}
+            />
+          </label>
+          {error && (
+            <p id="auth-error" role="alert" className="text-[13px] text-amber">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="text-[13px] text-lime">
+              {notice}
+            </p>
+          )}
+          <button type="submit" disabled={busy} className="btn-primary w-full">
+            {mode === 'signin' ? 'Sign in' : 'Create account'}
+          </button>
+        </form>
+        <div className="my-5 flex items-center gap-3 font-mono text-[11px] text-muted">
+          <span className="h-px flex-1 bg-line-1" /> or <span className="h-px flex-1 bg-line-1" />
+        </div>
+        <button type="button" disabled={busy} onClick={magic} className="btn-ghost w-full">
+          <Mail size={15} aria-hidden /> Email me a sign-in link
+        </button>
+        <p className="mt-6 text-center text-[13px] text-muted">
+          {mode === 'signin' ? 'New here?' : 'Have an account?'}{' '}
+          <button
+            type="button"
+            className="text-ink underline decoration-line-3 underline-offset-4 hover:decoration-lime"
+            onClick={() => (setMode(mode === 'signin' ? 'signup' : 'signin'), setError(null), setNotice(null))}
+          >
+            {mode === 'signin' ? 'Create an account' : 'Sign in'}
+          </button>
+        </p>
+      </main>
+    </div>
+  );
+}

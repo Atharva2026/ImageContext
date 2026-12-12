@@ -1,0 +1,5 @@
+.env
+.storage/
+.pgdata/
+.venv/
+__pycache__/

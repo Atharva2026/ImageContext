@@ -1,0 +1,74 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && exec .venv/bin/uvicorn app.main:app --port 8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "backend-offline",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && exec .venv/bin/uvicorn app.main:app --port 8000"
+      ],
+      "env": {
+        "VISION_PROVIDER": "fake"
+      },
+      "port": 8000
+    },
+    {
+      "name": "frontend-live",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174"
+      ],
+      "env": {
+        "VITE_API_URL": "http://localhost:8000"
+      },
+      "port": 5174
+    },
+    {
+      "name": "frontend-signin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5175",
+        "--bypass-lock"
+      ],
+      "env": {
+        "VITE_API_URL": "http://localhost:8000",
+        "VITE_SUPABASE_URL": "https://example-project.supabase.co",
+        "VITE_SUPABASE_ANON_KEY": "placeholder-anon-key"
+      },
+      "port": 5175
+    }
+  ]
+}

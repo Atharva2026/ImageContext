@@ -1,0 +1,19 @@
+{
+  "type": "ui",
+  "must_find": [
+    "Sign in",
+    "Email",
+    "Password",
+    "Forgot password?"
+  ],
+  "text": [
+    "Wayfare",
+    "Welcome back",
+    "Sign in to plan your next trip",
+    "Email",
+    "Password",
+    "Sign in",
+    "Forgot password?"
+  ],
+  "text_kind": "printed"
+}

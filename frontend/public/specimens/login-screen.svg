@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1600" height="1000" fill="#1E2A3A"/>
+  <rect x="0" y="0" width="760" height="1000" fill="#2A9D8F"/>
+  <circle cx="380" cy="420" r="160" fill="#F7E3B5" opacity="0.85"/>
+  <path d="M0 760 L200 600 L360 700 L540 560 L760 700 L760 1000 L0 1000 Z" fill="#1E2A3A" opacity="0.4"/>
+  <text x="80" y="120" font-size="36" font-weight="700" fill="#FFFFFF">Wayfare</text>
+  <rect x="900" y="200" width="560" height="600" rx="24" fill="#FFFFFF"/>
+  <text x="960" y="290" font-size="40" font-weight="700" fill="#1B1A17">Welcome back</text>
+  <text x="960" y="335" font-size="20" fill="#6B675E">Sign in to plan your next trip</text>
+  <text x="960" y="410" font-size="17" fill="#3B3A36">Email</text>
+  <rect x="960" y="425" width="440" height="60" rx="10" fill="#F5F2EC" stroke="#D9D4CA" stroke-width="2"/>
+  <text x="960" y="530" font-size="17" fill="#3B3A36">Password</text>
+  <rect x="960" y="545" width="440" height="60" rx="10" fill="#F5F2EC" stroke="#D9D4CA" stroke-width="2"/>
+  <rect x="960" y="650" width="440" height="64" rx="12" fill="#2F5BEA"/>
+  <text x="1130" y="691" font-size="21" font-weight="700" fill="#FFFFFF">Sign in</text>
+  <text x="1080" y="760" font-size="17" fill="#2F5BEA">Forgot password?</text>
+</svg>

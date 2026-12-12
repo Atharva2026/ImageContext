@@ -1,0 +1,24 @@
+{
+  "type": "chart",
+  "must_find": [
+    "Rainfall 2026"
+  ],
+  "chart_values": {
+    "Jan": 78,
+    "Feb": 64,
+    "Mar": 52,
+    "Apr": 41
+  },
+  "text": [
+    "Rainfall 2026",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "78",
+    "64",
+    "52",
+    "41"
+  ],
+  "text_kind": "printed"
+}

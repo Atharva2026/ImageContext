@@ -1,0 +1,10 @@
+# {{ title }}
+
+> {{ summary }}
+
+**Type:** {{ doc.image_type }} · **Mode:** {{ doc.payload.mode }} · **Analysed:** {{ analysed }} · **Model:** {{ model }}
+{% for b in blocks if b.path != "summary" and b.content.strip() %}
+## {{ b.title }}
+
+{{ b.content.strip() }}
+{% endfor %}

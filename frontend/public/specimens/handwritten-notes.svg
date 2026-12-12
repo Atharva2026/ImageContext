@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1300" width="1000" height="1300" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive">
+  <rect width="1000" height="1300" fill="#FBF7EC"/>
+  <g stroke="#CFDCEB" stroke-width="2">
+    <path d="M0 130 H1000 M0 195 H1000 M0 260 H1000 M0 325 H1000 M0 390 H1000 M0 455 H1000 M0 520 H1000 M0 585 H1000 M0 650 H1000 M0 715 H1000 M0 780 H1000 M0 845 H1000 M0 910 H1000 M0 975 H1000 M0 1040 H1000 M0 1105 H1000 M0 1170 H1000 M0 1235 H1000"/>
+  </g>
+  <line x1="90" y1="0" x2="90" y2="1300" stroke="#E7A9A9" stroke-width="3"/>
+  <text x="120" y="118" font-size="56" fill="#1F2A6B">TCP 3-way handshake</text>
+  <line x1="120" y1="132" x2="660" y2="128" stroke="#1F2A6B" stroke-width="3"/>
+  <!-- sequence sketch -->
+  <g stroke="#1F2A6B" stroke-width="3.5" fill="none">
+    <line x1="200" y1="300" x2="200" y2="800"/>
+    <line x1="760" y1="300" x2="760" y2="800"/>
+  </g>
+  <g font-size="34" fill="#1F2A6B" text-anchor="middle">
+    <text x="200" y="285">client</text>
+    <text x="760" y="285">server</text>
+  </g>
+  <g stroke="#1F2A6B" stroke-width="3.5" fill="#1F2A6B">
+    <line x1="205" y1="380" x2="745" y2="460"/><path d="M752 461 L728 468 L734 448 Z"/>
+    <line x1="755" y1="520" x2="215" y2="600"/><path d="M208 601 L226 588 L232 608 Z"/>
+    <line x1="205" y1="660" x2="745" y2="740"/><path d="M752 741 L728 748 L734 728 Z"/>
+  </g>
+  <g font-size="36" fill="#1F2A6B">
+    <text x="380" y="395" transform="rotate(8 380 395)">SYN →</text>
+    <text x="400" y="545" transform="rotate(-8 400 545)">← SYN-ACK</text>
+    <text x="400" y="680" transform="rotate(8 400 680)">ACK →</text>
+  </g>
+  <text x="120" y="905" font-size="40" fill="#1F2A6B">seq = x+1, ack = y+1</text>
+  <text x="120" y="1035" font-size="38" fill="#1F2A6B">then data flows ⇄</text>
+  <g opacity="0.55">
+    <ellipse cx="300" cy="1150" rx="190" ry="40" fill="#C9B88F" opacity="0.5"/>
+    <text x="130" y="1162" font-size="38" fill="#3A3F6B">RTT ≈ 1.5?</text>
+  </g>
+</svg>

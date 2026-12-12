@@ -1,0 +1,95 @@
+{#- One macro per block. Each renders the Markdown for one JSON path of the ContextDoc. -#}
+{% macro summary(doc) %}{{ doc.summary }}{% endmacro %}
+
+{% macro elements(els) -%}
+{% if els -%}
+| id | kind | label | confidence |
+|---|---|---|---|
+{% for e in els -%}
+| {{ e.id }} | {{ e.kind }} | {{ e.label | cell }} | {{ "%.2f" | format(e.confidence) }}{% if e.verified %} ✓{% endif %} |
+{% endfor -%}
+{% else %}_No elements found._{% endif -%}
+{%- endmacro %}
+
+{% macro text(doc, low) -%}
+{% for t in doc.text -%}
+- {% if t.confidence < low and not t.verified %}⚠ {% endif %}“{{ t.text }}” ({{ t.id }}{% if t.role != "body" %}, {{ t.role }}{% endif %})
+{% else %}_No text found._{% endfor -%}
+{%- endmacro %}
+
+{% macro payload(doc, names) -%}
+{%- set p = doc.payload -%}
+{%- if p.mode == "ui" -%}
+**Layout:** {{ p.layout_type }}
+{% if tree %}{% endif %}
+{% for line in ui_tree(p) -%}
+{{ line }}
+{% endfor %}
+{%- if p.typography_hints %}
+**Typography:** {{ p.typography_hints | join("; ") }}
+{% endif %}
+{%- if p.interactions %}
+**Interactions:**
+{% for i in p.interactions %}- {{ i }}
+{% endfor %}{% endif %}
+{%- elif p.mode == "diagram" -%}
+{% for r in p.relationships -%}
+- {{ names.get(r.from_id, r.from_id) }} → {{ names.get(r.to_id, r.to_id) }}{% if r.label %} ({{ r.label }}){% endif %}
+{% else %}_No relationships found._
+{% endfor %}
+{%- if p.process_steps %}
+**Steps:**
+{% for s in p.process_steps %}{{ loop.index }}. {{ s }}
+{% endfor %}{% endif %}
+{%- elif p.mode == "document" -%}
+**Handwritten:** {{ "yes" if p.handwritten else "no" }} · **Language:** {{ p.language }}
+{% for f in p.figures %}
+- figure: {{ f.label }} ({{ f.id }})
+{% endfor %}
+{%- for eq in p.equations %}
+$$ {{ eq.latex }} $$ ({{ eq.id }})
+{% endfor %}
+{%- for t in p.tables %}
+{% if t.caption %}**{{ t.caption }}** ({{ t.id }})
+{% endif %}
+{%- if t.rows %}
+| {{ t.rows[0] | map("cell") | join(" | ") }} |
+|{% for _ in t.rows[0] %}---|{% endfor %}
+{% for row in t.rows[1:] %}| {{ row | map("cell") | join(" | ") }} |
+{% endfor %}{% endif %}
+{%- endfor %}
+{%- elif p.mode == "chart" -%}
+**Chart:** {{ p.chart_type }}{% if p.title %} — {{ p.title }}{% endif %}
+**X axis:** {{ p.x_axis.label or "—" }}{% if p.x_axis.unit %} ({{ p.x_axis.unit }}){% endif %} · **Y axis:** {{ p.y_axis.label or "—" }}{% if p.y_axis.unit %} ({{ p.y_axis.unit }}){% endif %}
+{% for s in p.series %}
+**{{ s.name }}** ({{ s.id }}): {% for pt in s.points %}{{ pt.x }} = {{ pt.y | num }}{% if not loop.last %}, {% endif %}{% else %}no readable points{% endfor %}
+{% endfor %}
+{%- if p.trends %}
+**Trends:**
+{% for t in p.trends %}- {{ t }}
+{% endfor %}{% endif %}
+{%- else -%}
+{{ p.scene }}
+{% for o in p.objects %}- {{ o.label }} ({{ o.id }})
+{% endfor %}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro explanation(doc) %}{{ doc.payload.explanation }}{% endmacro %}
+
+{% macro palette(doc) -%}
+{% for c in doc.palette -%}
+- {{ c.hex }} · {{ (c.share * 100) | round | int }}%
+{% else %}_No palette._{% endfor -%}
+{%- endmacro %}
+
+{% macro uncertain(doc) -%}
+{% for u in doc.uncertain -%}
+- {% if u.ref_id %}{{ u.ref_id }}: {% endif %}{% if u.first_reading %}first read “{{ u.first_reading }}”{% if u.re_read %}, re-read “{{ u.re_read }}”{% endif %}. {% endif %}{{ u.note }}{% if u.resolution %} _({{ u.resolution }})_{% endif %}
+{% else %}_Nothing flagged._{% endfor -%}
+{%- endmacro %}
+
+{% macro tags(doc) -%}
+{% for t in doc.tags %}- {{ t }}
+{% else %}_No tags._{% endfor -%}
+{%- endmacro %}

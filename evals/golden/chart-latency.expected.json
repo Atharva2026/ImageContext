@@ -1,0 +1,21 @@
+{
+  "type": "chart",
+  "must_find": [
+    "p95 latency by region"
+  ],
+  "chart_values": {
+    "EU": 180,
+    "US": 140,
+    "APAC": 260
+  },
+  "text": [
+    "p95 latency by region",
+    "EU",
+    "US",
+    "APAC",
+    "180",
+    "140",
+    "260"
+  ],
+  "text_kind": "printed"
+}

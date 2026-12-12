@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Design tokens: "the light table" ---------- */
+:root {
+  --c-bg: 14 15 17;        /* #0E0F11 */
+  --c-panel: 19 20 23;     /* #131417 */
+  --c-raised: 22 24 27;    /* #16181B */
+  --c-hover: 29 32 36;     /* #1D2024 */
+  --c-line-1: 36 39 44;    /* #24272C */
+  --c-line-2: 42 45 51;    /* #2A2D33 */
+  --c-line-3: 52 56 63;    /* #34383F */
+  --c-ink: 236 232 223;    /* #ECE8DF warm paper white */
+  --c-muted: 154 150 140;  /* #9A968C ≥ 4.5:1 on every surface */
+  --c-lime: 212 255 63;    /* #D4FF3F accent · components layer */
+  --c-sky: 125 211 252;    /* #7DD3FC text layer */
+  --c-violet: 192 132 252; /* #C084FC colours layer */
+  --c-amber: 255 176 32;   /* #FFB020 unsure · warnings */
+  --c-dot: 37 40 46;       /* #25282E light-table dots */
+
+  --radius-img: 6px;
+  --radius-ctl: 10px;
+  --radius-card: 12px;
+  --radius-chip: 99px;
+  color-scheme: dark;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg font-sans text-[14px] leading-relaxed text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection { background: rgb(var(--c-lime) / 0.3); }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-lime));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  /* The light table: 1px dots every 18px */
+  .lighttable {
+    background-color: rgb(var(--c-bg));
+    background-image: radial-gradient(circle at center, rgb(var(--c-dot)) 1px, transparent 1.3px);
+    background-size: 18px 18px;
+  }
+  .label-mono {
+    @apply font-mono text-[11px] uppercase tracking-label text-muted;
+  }
+  .kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-line-3 px-1 font-mono text-[10px] leading-none text-muted;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-ctl px-4 text-[13px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-lime text-bg hover:bg-[#c3ee2c]; }
+  .btn-ghost { @apply btn border border-line-2 text-ink hover:border-line-3 hover:bg-hover; }
+  .btn-quiet { @apply btn text-muted hover:bg-hover hover:text-ink; }
+  .card { @apply rounded-card border border-line-1 bg-panel; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-3)) transparent; }
+}
+
+/* Scan line that sweeps the specimen while analysing */
+@keyframes scan {
+  0% { top: 0%; opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.scanline {
+  position: absolute; left: -2%; right: -2%; height: 2px; top: 0;
+  background: rgb(var(--c-lime));
+  box-shadow: 0 0 12px 2px rgb(var(--c-lime) / 0.55), 0 -40px 60px -10px rgb(var(--c-lime) / 0.12);
+  animation: scan 2.4s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+
+@keyframes dot-pulse { 0%, 100% { opacity: .25 } 50% { opacity: .9 } }
+.skeleton-dots {
+  background-image: radial-gradient(circle at center, rgb(var(--c-line-3)) 1.2px, transparent 1.5px);
+  background-size: 9px 9px;
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline { display: none; }
+  .skeleton-dots { animation: none; opacity: .5; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

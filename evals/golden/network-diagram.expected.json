@@ -1,0 +1,35 @@
+{
+  "type": "diagram",
+  "must_find": [
+    "Client",
+    "Load balancer",
+    "App server A",
+    "App server B",
+    "PostgreSQL"
+  ],
+  "edges": [
+    [
+      "Client",
+      "Load balancer"
+    ],
+    [
+      "Load balancer",
+      "App server A"
+    ],
+    [
+      "App server A",
+      "PostgreSQL"
+    ]
+  ],
+  "text": [
+    "Request path — week 6",
+    "Client",
+    "Load balancer",
+    "App server A",
+    "App server B",
+    "PostgreSQL",
+    "HTTPS :443",
+    "round-robin · sticky sessions off · health check /healthz"
+  ],
+  "text_kind": "handwritten"
+}

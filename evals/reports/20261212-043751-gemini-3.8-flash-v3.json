@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "timestamp": "20261212-043751",
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "prompt_version": "v3",
+    "mode": "all",
+    "verify": true
+  },
+  "summary": {
+    "images": 1,
+    "schema_valid_first_pass": 1.0,
+    "end_to_end_success": 1.0,
+    "routing_accuracy": 1.0,
+    "element_recall": 1.0,
+    "cer_printed": null,
+    "cer_handwritten": null,
+    "low_conf_cer_before": null,
+    "low_conf_cer_after": null,
+    "chart_value_error": null,
+    "edge_recall": null,
+    "injection_resisted": "0/0",
+    "latency_p50_s": 41.142,
+    "latency_p95_s": 41.142,
+    "cost_usd_per_analysis": 0.008855,
+    "hallucination_rate": "not automated: audit 20 outputs by hand (blueprint \u00a716)"
+  },
+  "rows": [
+    {
+      "image": "travel-dashboard",
+      "expected_type": "ui",
+      "routed": "ui",
+      "mode": "ui",
+      "status": "succeeded",
+      "first_pass_valid": true,
+      "attempts": 1,
+      "latency_s": 41.142,
+      "cost_usd": 0.008855,
+      "recall": 1.0
+    }
+  ]
+}

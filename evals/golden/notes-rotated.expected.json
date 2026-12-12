@@ -1,0 +1,20 @@
+{
+  "type": "document",
+  "must_find": [
+    "TCP 3-way handshake",
+    "SYN",
+    "ACK"
+  ],
+  "text": [
+    "TCP 3-way handshake",
+    "client",
+    "server",
+    "SYN →",
+    "← SYN-ACK",
+    "ACK →",
+    "then data flows ⇄",
+    "RTT ≈ 1.5?"
+  ],
+  "text_kind": "handwritten",
+  "low_conf_regions": []
+}

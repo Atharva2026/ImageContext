@@ -1,0 +1,183 @@
+{
+  "name": "network-diagram",
+  "sha256": "436aa0387741b61e6cdfa6e643cb4efda0d2e322650f9253720fccd716bb5faf",
+  "phash": "6825873939a73638",
+  "route": {
+    "type": "diagram",
+    "confidence": 0.91,
+    "secondary_type": "document"
+  },
+  "extract": {
+    "diagram": {
+      "image_type": "hand-drawn network architecture diagram",
+      "title": "A request path, {sketched}",
+      "summary": "A hand-drawn request path: a client talks HTTPS to a load balancer, which fans out to two app servers that both write to PostgreSQL. A dashed box near the database is probably a cache, but its label is unclear.",
+      "text": [
+        {
+          "id": "el_8",
+          "box_2d": [
+            56,
+            50,
+            106,
+            301
+          ],
+          "confidence": 0.9,
+          "text": "Request path — week 6",
+          "role": "heading"
+        },
+        {
+          "id": "el_6",
+          "box_2d": [
+            454,
+            200,
+            481,
+            278
+          ],
+          "confidence": 0.88,
+          "text": "HTTPS :443",
+          "role": "label"
+        },
+        {
+          "id": "el_9",
+          "box_2d": [
+            900,
+            50,
+            930,
+            414
+          ],
+          "confidence": 0.84,
+          "text": "round-robin · sticky sessions off · health check /healthz",
+          "role": "caption"
+        }
+      ],
+      "tags": [
+        "networking",
+        "load balancing",
+        "architecture",
+        "CN"
+      ],
+      "uncertain": [
+        {
+          "ref_id": "el_7",
+          "note": "Smudged handwriting; the second letter could be “e” or “c”."
+        }
+      ],
+      "payload": {
+        "mode": "diagram",
+        "entities": [
+          {
+            "id": "el_1",
+            "box_2d": [
+              420,
+              50,
+              560,
+              188
+            ],
+            "confidence": 0.97,
+            "text": "Client",
+            "role": "label"
+          },
+          {
+            "id": "el_2",
+            "box_2d": [
+              420,
+              275,
+              560,
+              450
+            ],
+            "confidence": 0.95,
+            "text": "Load balancer",
+            "role": "label"
+          },
+          {
+            "id": "el_3",
+            "box_2d": [
+              220,
+              550,
+              360,
+              725
+            ],
+            "confidence": 0.94,
+            "text": "App server A",
+            "role": "label"
+          },
+          {
+            "id": "el_4",
+            "box_2d": [
+              620,
+              550,
+              760,
+              725
+            ],
+            "confidence": 0.94,
+            "text": "App server B",
+            "role": "label"
+          },
+          {
+            "id": "el_5",
+            "box_2d": [
+              398,
+              813,
+              592,
+              950
+            ],
+            "confidence": 0.92,
+            "text": "PostgreSQL",
+            "role": "label"
+          },
+          {
+            "id": "el_7",
+            "box_2d": [
+              160,
+              813,
+              230,
+              938
+            ],
+            "confidence": 0.48,
+            "text": "Reclis?",
+            "role": "label"
+          }
+        ],
+        "relationships": [
+          {
+            "from_id": "el_1",
+            "to_id": "el_2",
+            "label": "HTTPS :443"
+          },
+          {
+            "from_id": "el_2",
+            "to_id": "el_3",
+            "label": null
+          },
+          {
+            "from_id": "el_2",
+            "to_id": "el_4",
+            "label": null
+          },
+          {
+            "from_id": "el_3",
+            "to_id": "el_5",
+            "label": null
+          },
+          {
+            "from_id": "el_4",
+            "to_id": "el_5",
+            "label": null
+          }
+        ],
+        "process_steps": [
+          "The client sends an HTTPS request on port 443 to the load balancer.",
+          "The load balancer forwards it to app server A or B.",
+          "The app server reads from or writes to PostgreSQL."
+        ],
+        "explanation": "Requests enter through one load balancer, which spreads them round-robin across two identical app servers (no sticky sessions, health-checked on /healthz) so either can fail without taking the site down. Both servers share one PostgreSQL database. The dashed box is a planned cache that is not connected yet."
+      }
+    }
+  },
+  "read_region": {
+    "el_7": {
+      "text": "Redis?",
+      "confidence": 0.74
+    }
+  }
+}

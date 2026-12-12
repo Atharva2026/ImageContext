@@ -1,0 +1,49 @@
+[project]
+name = "imagecontext-backend"
+version = "0.1.0"
+description = "ImageContext AI — grounded visual-context engine (FastAPI)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "sqlalchemy[asyncio]>=2.0.30",
+  "asyncpg>=0.29",
+  "alembic>=1.13",
+  "pillow>=10.4",
+  "numpy>=2.0",
+  "jinja2>=3.1",
+  "google-genai>=1.0",
+  "httpx>=0.27",
+  "pyjwt[crypto]>=2.9",
+  "python-multipart>=0.0.9",
+  "pypdfium2>=4.30",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008", "B905"]  # B008: FastAPI Depends()/File() idiom
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

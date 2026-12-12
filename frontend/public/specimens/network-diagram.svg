@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#23303F"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#F7F7F2"/>
+  <g stroke="#E4E4DC" stroke-width="1">
+    <path d="M0 100 H1600 M0 200 H1600 M0 300 H1600 M0 400 H1600 M0 500 H1600 M0 600 H1600 M0 700 H1600 M0 800 H1600 M0 900 H1600"/>
+  </g>
+  <text x="80" y="90" font-size="40" fill="#23303F">Request path — week 6</text>
+  <g fill="#FFFFFF" stroke="#23303F" stroke-width="4">
+    <rect x="80" y="420" width="220" height="140" rx="14"/>
+    <rect x="440" y="420" width="280" height="140" rx="14"/>
+    <rect x="880" y="220" width="280" height="140" rx="14"/>
+    <rect x="880" y="620" width="280" height="140" rx="14"/>
+  </g>
+  <g fill="#E9F3FB" stroke="#23303F" stroke-width="4">
+    <path d="M1300 430 v130 a110 30 0 0 0 220 0 v-130"/>
+    <ellipse cx="1410" cy="430" rx="110" ry="30"/>
+  </g>
+  <g font-size="32" fill="#23303F" text-anchor="middle">
+    <text x="190" y="500">Client</text>
+    <text x="580" y="500">Load balancer</text>
+    <text x="1020" y="300">App server A</text>
+    <text x="1020" y="700">App server B</text>
+    <text x="1410" y="530">PostgreSQL</text>
+  </g>
+  <g stroke="#23303F" stroke-width="3.5" fill="none" marker-end="url(#ah)">
+    <line x1="300" y1="490" x2="436" y2="490"/>
+    <path d="M720 460 C800 420 820 300 876 292"/>
+    <path d="M720 520 C800 560 820 680 876 688"/>
+    <path d="M1160 290 C1230 300 1260 380 1312 420"/>
+    <path d="M1160 690 C1230 680 1260 600 1312 560"/>
+  </g>
+  <text x="320" y="472" font-size="22" fill="#C0392B">HTTPS :443</text>
+  <g stroke="#7A8794" stroke-width="3" stroke-dasharray="10 8" fill="none">
+    <rect x="1300" y="160" width="200" height="70" rx="10"/>
+    <line x1="1160" y1="250" x2="1296" y2="210"/>
+  </g>
+  <text x="1318" y="206" font-size="30" fill="#7A8794" opacity="0.8">Reclis?</text>
+  <text x="80" y="920" font-size="24" fill="#5B6670">round-robin · sticky sessions off · health check /healthz</text>
+</svg>

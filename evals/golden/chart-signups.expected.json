@@ -1,0 +1,27 @@
+{
+  "type": "chart",
+  "must_find": [
+    "Weekly sign-ups"
+  ],
+  "chart_values": {
+    "W1": 120,
+    "W2": 180,
+    "W3": 150,
+    "W4": 240,
+    "W5": 310
+  },
+  "text": [
+    "Weekly sign-ups",
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "120",
+    "180",
+    "150",
+    "240",
+    "310"
+  ],
+  "text_kind": "printed"
+}
